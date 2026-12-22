@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060913" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>DAM1 STUDY QUEST v6 — @loputo</title>
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            rpg: ['Oxanium', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #04060d;
+      color: #e2e8f0;
+      overscroll-behavior-y: none;
+    }
+    .font-rpg { font-family: 'Oxanium', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Paneles Dark Fantasy / Cyber-RPG */
+    .rpg-card {
+      background: linear-gradient(160deg, rgba(22, 31, 56, 0.94) 0%, rgba(11, 16, 32, 0.97) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .rpg-card-gold {
+      background: linear-gradient(160deg, rgba(46, 33, 16, 0.93) 0%, rgba(14, 20, 38, 0.97) 100%);
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      box-shadow: 0 0 26px -8px rgba(245, 185, 66, 0.28), inset 0 1px 0 rgba(245, 185, 66, 0.2);
+    }
+    .rpg-card-crimson {
+      background: linear-gradient(160deg, rgba(54, 14, 24, 0.92) 0%, rgba(14, 18, 34, 0.97) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      box-shadow: 0 0 22px -8px rgba(239, 68, 68, 0.35);
+    }
+    .rpg-card-emerald {
+      background: linear-gradient(160deg, rgba(10, 44, 34, 0.92) 0%, rgba(11, 18, 34, 0.97) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .rpg-btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      box-shadow: 0 0 22px -4px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .rpg-btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      box-shadow: 0 0 20px -4px rgba(245, 158, 11, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .glow-emerald { box-shadow: 0 0 10px rgba(16, 185, 129, 0.9); }
+    .glow-crimson { box-shadow: 0 0 12px rgba(239, 68, 68, 0.55); }
+    .glow-amber { box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.2s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-slide-up { animation: slideUp 0.22s ease-out forwards; }
+    .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-[#04060d] text-slate-100 antialiased selection:bg-sky-500/30">
+
+  <!-- Contenedor principal Mobile-First / PC centrado -->
+  <div id="app" class="max-w-[540px] mx-auto min-h-screen bg-[#060913] shadow-2xl shadow-black relative flex flex-col border-x border-slate-800/60 overflow-x-hidden">
+
+    <!-- Partículas ambientales -->
+    <canvas id="bg-particles" class="fixed inset-0 pointer-events-none z-0 opacity-45"></canvas>
+
+    <!-- Notificaciones Toast -->
+    <div id="toast-container" class="fixed top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-[500px] z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- PANTALLA DE TÍTULO RPG INTERACTIVA -->
+    <section id="title-screen" class="relative z-10 flex-1 flex flex-col justify-between px-5 py-6 min-h-screen"></section>
+
+    <!-- SHELL PRINCIPAL DE LA APP -->
+    <div id="main-shell" class="hidden relative z-10 flex-1 flex flex-col min-h-screen">
+      <!-- HUD Superior -->
+      <header class="sticky top-0 z-30 bg-[#060913]/92 backdrop-blur-md border-b border-slate-800/80 px-3 py-2.5">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <button onclick="goToTitle()" class="px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] font-rpg font-bold text-slate-300 hover:border-sky-400 hover:text-white transition-colors shrink-0" title="Volver al Menú Principal">
+              ⌂
+            </button>
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 p-[1.5px] shrink-0">
+              <div class="w-full h-full rounded-[10px] bg-[#0f1526] flex flex-col items-center justify-center">
+                <span class="text-[8px] font-rpg font-bold text-amber-400 leading-none">NV</span>
+                <span id="hud-level" class="text-xs font-rpg font-extrabold text-white leading-tight">1</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-rpg font-extrabold text-white truncate">@<span id="hud-user">loputo</span></p>
+              <p id="hud-rank" class="text-[10px] text-amber-300/90 font-semibold truncate">Novato de Consola</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="handleHeaderSyncClick()" id="hud-sync-badge" class="px-2 py-1 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[10px] font-rpg font-bold text-slate-300 hover:border-sky-400 transition-colors" title="Sincronizar ahora">
+              💾 Local
+            </button>
+            <button onclick="openSettingsModal()" class="w-8 h-8 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center text-sm hover:border-amber-400 transition-colors" title="Configuración, Audio y Sync">
+              ⚙️
+            </button>
+            <div class="flex items-center gap-1 bg-slate-900/90 border border-amber-500/35 px-2 py-1 rounded-xl" title="Racha diaria (≥80%)">
+              <span class="text-xs">🔥</span>
+              <span id="hud-streak" class="text-xs font-rpg font-bold text-amber-400">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra fina de XP -->
+        <div class="mt-2 flex items-center gap-2">
+          <div class="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 rounded-full transition-all duration-500" style="width:0%"></div>
+          </div>
+          <span id="hud-xp-text" class="text-[10px] font-rpg font-bold text-amber-300/90 shrink-0">0 / 150 XP</span>
+        </div>
+      </header>
+
+      <!-- Contenido Dinámico -->
+      <main id="main-content" class="flex-1 px-3.5 pt-3.5 pb-28 overflow-y-auto no-scrollbar"></main>
+
+      <!-- Barra de Navegación Inferior Fija (5 pestañas) -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] bg-[#0a0f1f]/95 backdrop-blur-xl border-t border-slate-800/90 z-40 px-1.5 py-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div class="grid grid-cols-5 gap-1" id="bottom-nav"></div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Contenedor de Modales -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"></div>
+
+  <script>
+    // =========================================================================
+    // 0. PWA INLINE (ICONO SVG DARK RPG + MANIFEST DINÁMICO)
+    // =========================================================================
+    (function initPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#060913"/>
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+          </defs>
+          <path d="M256 64 L408 124 V246 C408 346 342 426 256 456 C170 426 104 346 104 246 V124 Z" fill="#0f1526" stroke="url(#g1)" stroke-width="20"/>
+          <path d="M180 332 L332 180 M312 160 L352 200 M160 312 L200 352" stroke="url(#g2)" stroke-width="26" stroke-linecap="round"/>
+          <circle cx="256" cy="256" r="24" fill="#38bdf8"/>
+        </svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        document.getElementById('pwa-favicon').href = iconUrl;
+        document.getElementById('pwa-apple-icon').href = iconUrl;
+
+        const manifest = {
+          name: 'DAM1 Study Quest',
+          short_name: 'StudyQuest',
+          description: 'Panel RPG de estudio para 1º DAM — IES Armando Cotarelo Valledor',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#060913',
+          theme_color: '#060913',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+      } catch (e) {}
+    })();
+
+    // =========================================================================
+    // 1. MOTOR DE AUDIO COMPLETO (TIC-TAC + ALARMAS + RPG SFX + AMBIENT SYNTH)
+    // =========================================================================
+    const AudioEngine = {
+      ctx: null,
+      bgmTimer: null,
+      bgmStep: 0,
+      tickToggle: false,
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+
+      tone(freq, offset, dur, wave, vol) {
+        if (!this.ctx || vol <= 0.0005) return;
+        const t = this.ctx.currentTime + offset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.025);
+      },
+
+      playTick(force = false) {
+        if (!force && !state.audio.tickEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const vol = (state.audio.tickVolume ?? 0.4) * 0.14;
+        if (vol <= 0.0005) return;
+        this.tickToggle = !this.tickToggle;
+        const style = state.audio.tickStyle || 'mecanico';
+        if (style === 'mecanico') {
+          this.tone(this.tickToggle ? 1150 : 880, 0, 0.028, 'triangle', vol);
+        } else if (style === 'rpg') {
+          this.tone(this.tickToggle ? 330 : 262, 0, 0.055, 'sine', vol * 0.85);
+        } else {
+          this.tone(this.tickToggle ? 1400 : 1050, 0, 0.022, 'square', vol * 0.55);
+        }
+      },
+
+      playAlarm(kind = 'victory', force = false) {
+        if (!force && !state.audio.alarmEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const vol = (state.audio.alarmVolume ?? 0.85) * 0.22;
+        if (vol <= 0.0005) return;
+        if (kind === 'start') {
+          this.tone(440, 0.00, 0.09, 'square', vol * 0.65);
+          this.tone(554.37, 0.08, 0.09, 'square', vol * 0.65);
+          this.tone(659.25, 0.16, 0.18, 'square', vol * 0.75);
+        } else if (kind === 'victory') {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0.00, 0.12, 0.24, 0.36, 0.58, 0.72];
+          const durs  = [0.11, 0.11, 0.11, 0.20, 0.12, 0.40];
+          notes.forEach((n, i) => this.tone(n, times[i], durs[i], 'square', vol * 0.8));
+        } else if (kind === 'breakEnd') {
+          [587.33, 880, 587.33, 880].forEach((n, i) => this.tone(n, i * 0.16, 0.14, 'triangle', vol * 0.85));
+        }
+      },
+
+      sfx(type) {
+        if (!state.audio.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const v = (state.audio.sfxVolume ?? 0.65) * 0.15;
+        if (type === 'click') this.tone(560, 0, 0.045, 'triangle', v * 0.5);
+        else if (type === 'tab') { this.tone(440, 0, 0.04, 'sine', v * 0.45); this.tone(620, 0.035, 0.05, 'sine', v * 0.45); }
+        else if (type === 'pause') { this.tone(392, 0, 0.08, 'triangle', v * 0.65); this.tone(311.13, 0.07, 0.13, 'triangle', v * 0.55); }
+        else if (type === 'save') { this.tone(523.25, 0, 0.08, 'triangle', v * 0.7); this.tone(659.25, 0.08, 0.14, 'triangle', v * 0.7); }
+        else if (type === 'levelup') [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => this.tone(f, i * 0.09, i === 4 ? 0.38 : 0.1, 'square', v * 0.75));
+        else if (type === 'achievement') [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => this.tone(f, i * 0.075, 0.16, 'triangle', v * 0.85));
+      },
+
+      startBgm() {
+        this.stopBgm();
+        if (!state.audio.musicEnabled) return;
+        this.unlock();
+        const notesExplore = [220, 261.63, 329.63, 293.66, 220, 246.94, 329.63, 392.0];
+        const notesCombat = [196, 220, 261.63, 220, 174.61, 220, 246.94, 220];
+        this.bgmTimer = setInterval(() => {
+          if (!state.audio.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          const vol = (state.audio.musicVolume ?? 0.35) * 0.042;
+          if (vol <= 0.0005) return;
+          const seq = timer.running ? notesCombat : notesExplore;
+          const f = seq[this.bgmStep % seq.length];
+          this.tone(f, 0, 0.46, 'sine', vol);
+          if (this.bgmStep % 4 === 0) this.tone(f / 2, 0, 0.72, 'triangle', vol * 0.8);
+          this.bgmStep++;
+        }, 580);
+      },
+
+      stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
+      syncBgm() { if (!state.audio.musicEnabled) this.stopBgm(); else if (!this.bgmTimer) this.startBgm(); }
+    };
+
+    let wakeLockSentinel = null;
+    async function syncWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (state.helpers.wakeLock && timer.running) {
+          if (!wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          }
+        } else if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
+
+    function triggerVibration(pattern = [250, 120, 250, 120, 400]) {
+      if (state.helpers.vibrate && typeof navigator.vibrate === 'function') {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 2. CONSTANTES, PERFILES DE CONTINUIDAD Y CALENDARIO OFICIAL 2026-27
+    // =========================================================================
+    const STORAGE_KEY = 'dam1_study_quest_v6';
+    const LEGACY_V5_KEY = 'dam1_study_quest_v5';
+    const GIST_TOKEN_KEY = 'dam1_v5_gist_token';
+    const GIST_ID_KEY = 'dam1_v5_gist_id';
+    const GIST_CLASSROOM_KEY = 'dam1_v5_classroom_mode';
+
+    const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    // 4 Perfiles calibrados de Racha y Óxido (siempre activos, sin congelar)
+    const CONTINUITY_PROFILES = {
+      critico: { label: 'Crítico', priority: 4, graceDays: 2,  decayPerDay: 2.5, maxRust: 18, streakDays: 4, streakBonus: 0.15 },
+      alto:    { label: 'Alto',    priority: 3, graceDays: 4,  decayPerDay: 1.5, maxRust: 12, streakDays: 3, streakBonus: 0.12 },
+      medio:   { label: 'Medio',   priority: 2, graceDays: 6,  decayPerDay: 1.0, maxRust: 8,  streakDays: 2, streakBonus: 0.10 },
+      bajo:    { label: 'Bajo',    priority: 1, graceDays: 10, decayPerDay: 1.0, maxRust: 5,  streakDays: 1, streakBonus: 0.05 }
+    };
+
+    const SUBJECT_PROFILE_MAP = {
+      PROG: 'critico',
+      LMSXI: 'alto',
+      SI: 'alto',
+      BD: 'medio',
+      CD: 'medio',
+      IPE: 'bajo',
+      ING: 'bajo',
+      SASP: 'bajo'
+    };
+
+    const OFFICIAL_MILESTONES = [
+      { date: '2027-01-08', title: 'Vuelta a clases (2ª Eval)', icon: '🏫' },
+      { date: '2027-03-12', title: 'Fin 2ª Evaluación', icon: '🏁' },
+      { date: '2027-03-16', title: '2ª Evaluación (16–17 Mar)', icon: '⭐' },
+      { date: '2027-06-04', title: 'Fin 3ª Evaluación', icon: '🏁' },
+      { date: '2027-06-07', title: '3ª Eval y Final de Módulos', icon: '⭐' },
+      { date: '2027-06-15', title: 'Exámenes Recuperación (15–21 Jun)', icon: '⚔️' },
+      { date: '2027-06-22', title: 'Evaluación Final de Ciclo', icon: '👑' }
+    ];
+
+    function getOfficialDayInfo(dateKey) {
+      const d = parseDateKey(dateKey);
+      const dow = d.getDay();
+      const events = [];
+      let type = (dow === 0 || dow === 6) ? 'finde' : 'lectivo';
+      let officialIcon = '';
+
+      if (dateKey >= '2026-12-22' && dateKey <= '2027-01-07') {
+        type = 'vacaciones'; events.push('🎄 Vacaciones de Nadal'); officialIcon = '🎄';
+      } else if (dateKey >= '2027-02-08' && dateKey <= '2027-02-10') {
+        type = 'vacaciones'; events.push('🎭 Vacaciones de Entroido'); officialIcon = '🎭';
+      } else if (dateKey >= '2027-03-22' && dateKey <= '2027-03-29') {
+        type = 'vacaciones'; events.push('🌴 Vacaciones de Semana Santa'); officialIcon = '🌴';
+      }
+
+      const festivos = {
+        '2027-03-19': '⭐ San Xosé (Festivo)',
+        '2027-05-01': '⭐ Festa do Traballo',
+        '2027-05-17': '⭐ Día das Letras Galegas',
+        '2027-05-22': '⭐ Santa Rita (Festivo)'
+      };
+      if (festivos[dateKey]) { type = 'festivo'; events.push(festivos[dateKey]); officialIcon = '⭐'; }
+
+      const evalDates = {
+        '2027-03-12': { text: '🏁 Fin 2ª Evaluación', icon: '🏁' },
+        '2027-03-16': { text: '⭐ Evaluación 2ª', icon: '⭐' },
+        '2027-03-17': { text: '⭐ Evaluación 2ª', icon: '⭐' },
+        '2027-06-04': { text: '🏁 Fin 3ª Evaluación', icon: '🏁' },
+        '2027-06-07': { text: '⭐ 3ª Eval y Final Módulos', icon: '⭐' },
+        '2027-06-22': { text: '🏁 Eval Final de Ciclo', icon: '🏁' }
+      };
+      if (evalDates[dateKey]) { events.push(evalDates[dateKey].text); officialIcon = evalDates[dateKey].icon; }
+      if (dateKey >= '2027-06-08' && dateKey <= '2027-06-14') events.push('🛠️ Actividades de Recuperación');
+      if (dateKey >= '2027-06-15' && dateKey <= '2027-06-21') { events.push('⚔️ Exámenes de Recuperación'); if (!officialIcon) officialIcon = '⭐'; }
+
+      const tagLabel = type === 'vacaciones' ? 'Vacaciones' : type === 'festivo' ? 'Festivo' : type === 'finde' ? 'Fin de semana' : 'Lectivo (Turno Tarde)';
+      const scheduleDesc = type === 'vacaciones' || type === 'festivo'
+        ? 'Día libre oficial · Ideal para sesiones largas o remontada.'
+        : type === 'finde' ? 'Fin de semana · Objetivo 4h netas.'
+        : (dow === 1 ? 'Clases Lunes 15:30–22:30 (Recreo 19:40–20:00).' : 'Clases 16:20–22:30 (Recreo 19:40–20:00).');
+
+      return { type, events, officialIcon, tagLabel, scheduleDesc };
+    }
+
+    function getTargetMinutesForDate(dateKey) {
+      const info = getOfficialDayInfo(dateKey);
+      return (info.type === 'finde' || info.type === 'vacaciones' || info.type === 'festivo')
+        ? state.profile.weekendTargetMin
+        : state.profile.weekdayTargetMin;
+    }
+
+    // =========================================================================
+    // 3. DATOS CALIBRADOS DE LOS 8 MÓDULOS DE 1º DAM (2026-27)
+    // =========================================================================
+    const RPG_RANKS = [
+      { minLvl: 1,  title: 'Novato de Consola' },
+      { minLvl: 3,  title: 'Aprendiz de Java' },
+      { minLvl: 6,  title: 'Explorador de Clases' },
+      { minLvl: 10, title: 'Guerrero de Objetos' },
+      { minLvl: 15, title: 'Caballero del Stack' },
+      { minLvl: 20, title: 'Arquitecto Multiplataforma' },
+      { minLvl: 28, title: 'Leyenda de DAM' }
+    ];
+
+    const STUDY_MODES = [
+      { id: 'teoria',   label: 'Teoría',    mult: 1.0,  badge: 'Base (x1.0)' },
+      { id: 'practica', label: 'Práctica',  mult: 1.25, badge: '+25% (x1.25)' },
+      { id: 'repaso',   label: 'Simulacro', mult: 1.4,  badge: '+40% (x1.4)' }
+    ];
+
+    const DEFAULT_SUBJECTS = [
+      {
+        id: 'PROG', sigla: 'PROG', name: 'Programación', icon: '⚔️', color: '#ef4444',
+        professor: 'Daniel Martiñán', annualHours: 240, weeklySessions: 9,
+        maxAbsenceHours: 24.0, maxAbsenceSessions: 28, absences: 0,
+        eval1Status: 'No presentado (Rec. UD1–3)', eval1Passed: false,
+        rule: '100% exámenes teórico-prácticos · Todas las UDs ≥5 obligatorias (si falla una, nota máx 4).',
+        targetHours: 125, baseProb: 10, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'PROG-1',  title: 'UD1 Intro a la programación', done: false, rec1: true },
+          { id: 'PROG-2',  title: 'UD2 Estructurada y modular', done: false, rec1: true },
+          { id: 'PROG-3',  title: 'UD3 Arrays, Strings y RegEx', done: false, rec1: true },
+          { id: 'PROG-4',  title: 'UD4 Intro a POO', done: false, rec1: false },
+          { id: 'PROG-5',  title: 'UD5 Excepciones y aserciones', done: false, rec1: false },
+          { id: 'PROG-6',  title: 'UD6 POO Avanzada (Herencia/Interfaces)', done: false, rec1: false },
+          { id: 'PROG-7',  title: 'UD7 Colecciones y Streams', done: false, rec1: false },
+          { id: 'PROG-8',  title: 'UD8 Ficheros E/S', done: false, rec1: false },
+          { id: 'PROG-9',  title: 'UD9 XML y JSON', done: false, rec1: false },
+          { id: 'PROG-10', title: 'UD10 Persistencia y Acceso a Datos', done: false, rec1: false },
+          { id: 'PROG-11', title: 'UD11 Interfaces Gráficas (GUI)', done: false, rec1: false }
+        ]
+      },
+      {
+        id: 'SI', sigla: 'SI', name: 'Sistemas Informáticos', icon: '🖥️', color: '#f97316',
+        professor: 'Luis A. Canal', annualHours: 155, weeklySessions: 6,
+        maxAbsenceHours: 15.5, maxAbsenceSessions: 18, absences: 0,
+        eval1Status: 'No presentado (Test + Consolas)', eval1Passed: false,
+        rule: 'Test teórico (-0.33 por error) + prácticas reales en VM (CMD, PowerShell, Bash).',
+        targetHours: 70, baseProb: 14, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'SI-1', title: 'UD1 Hardware, CPU y Sistemas Operativos', done: false, rec1: true },
+          { id: 'SI-2', title: 'UD2 Consola CMD, PowerShell y Bash', done: false, rec1: true },
+          { id: 'SI-3', title: 'UD3 Redes y Protocolos', done: false, rec1: false },
+          { id: 'SI-4', title: 'UD4 Virtualización y Servicios', done: false, rec1: false },
+          { id: 'SI-5', title: 'UD5 Administración y Seguridad', done: false, rec1: false }
+        ]
+      },
+      {
+        id: 'LMSXI', sigla: 'LMSXI', name: 'Linguaxes de Marcas', icon: '🌐', color: '#eab308',
+        professor: 'Luis A. Canal', annualHours: 103, weeklySessions: 4,
+        maxAbsenceHours: 10.3, maxAbsenceSessions: 12, absences: 0,
+        eval1Status: 'No presentado (HTML5/CSS3)', eval1Passed: false,
+        rule: 'Pruebas prácticas de maquetación fiel HTML5/CSS3 sin internet + validación XML/JSON.',
+        targetHours: 62, baseProb: 16, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'LM-1', title: 'UD1 Maquetación HTML5 y CSS3', done: false, rec1: true },
+          { id: 'LM-2', title: 'UD2 XML, DTD y XSD', done: false, rec1: false },
+          { id: 'LM-3', title: 'UD3 XPath, XQuery y XSLT', done: false, rec1: false },
+          { id: 'LM-4', title: 'UD4 JSON y Sindicación', done: false, rec1: false },
+          { id: 'LM-5', title: 'UD5 Sistemas de Gestión Empresarial (ERP/CRM)', done: false, rec1: false }
+        ]
+      },
+      {
+        id: 'CD', sigla: 'CD', name: 'Contornos de Desenvolvemento', icon: '🛠️', color: '#ec4899',
+        professor: 'Daniel Martiñán', annualHours: 78, weeklySessions: 3,
+        maxAbsenceHours: 7.8, maxAbsenceSessions: 9, absences: 0,
+        eval1Status: 'No presentado', eval1Passed: false,
+        rule: '90% exámenes + 10% actividades · Todas las UDs ≥5 obligatorias.',
+        targetHours: 45, baseProb: 18, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'CD-1', title: 'UD1 Intro desarrollo software', done: false, rec1: true },
+          { id: 'CD-2', title: 'UD2 Git y Control de Versiones', done: false, rec1: true },
+          { id: 'CD-3', title: 'UD3 IDEs y Depuración', done: false, rec1: true },
+          { id: 'CD-4', title: 'UD4 POO y Diagramas de Clases UML', done: false, rec1: false },
+          { id: 'CD-5', title: 'UD5 Pruebas Unitarias (JUnit)', done: false, rec1: false },
+          { id: 'CD-6', title: 'UD6 Refactorización y Javadoc', done: false, rec1: false },
+          { id: 'CD-7', title: 'UD7 Diagramas de Comportamiento', done: false, rec1: false },
+          { id: 'CD-8', title: 'UD8 Agentes de IA en el Desarrollo', done: false, rec1: false }
+        ]
+      },
+      {
+        id: 'BD', sigla: 'BD', name: 'Bases de Datos', icon: '🗄️', color: '#10b981',
+        professor: 'Adrián Fernández', annualHours: 187, weeklySessions: 7,
+        maxAbsenceHours: 18.7, maxAbsenceSessions: 22, absences: 0,
+        eval1Status: 'Aprobada (6) ✓', eval1Passed: true,
+        rule: '50% trabajos + 50% examen · Todas las UDs ≥5 · Entregas fuera de plazo máx 1.',
+        targetHours: 42, baseProb: 46, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'BD-1', title: 'UD1 Sistemas de almacenamento [Superada ✓]', done: true, rec1: false },
+          { id: 'BD-2', title: 'UD2 Deseño ER e Lóxico [Superada ✓]', done: true, rec1: false },
+          { id: 'BD-3', title: 'UD3 Deseño Físico DDL/DCL [Superada ✓]', done: true, rec1: false },
+          { id: 'BD-4', title: 'UD4 Tratamento de datos (DML)', done: false, rec1: false },
+          { id: 'BD-5', title: 'UD5 Consultas SELECT / JOIN / Subconsultas', done: false, rec1: false },
+          { id: 'BD-6', title: 'UD6 Programación BD (Triggers/Cursores)', done: false, rec1: false },
+          { id: 'BD-7', title: 'UD7 Bases de datos NoSQL', done: false, rec1: false }
+        ]
+      },
+      {
+        id: 'IPE', sigla: 'IPE', name: 'IPE I', icon: '🧭', color: '#38bdf8',
+        professor: 'Jorge Victorero', annualHours: 107, weeklySessions: 4,
+        maxAbsenceHours: 10.7, maxAbsenceSessions: 12, absences: 0,
+        eval1Status: 'Pendiente examen (UD1–5 dominadas)', eval1Passed: false,
+        rule: 'Solo recuperar examen 1ª eval (UD1–5) + continuar 2ª y 3ª evaluación.',
+        targetHours: 22, baseProb: 38, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'IPE-1',  title: 'UD1 Derechos y salud laboral', done: false, rec1: true },
+          { id: 'IPE-2',  title: 'UD2 Riesgos profesionales', done: false, rec1: true },
+          { id: 'IPE-3',  title: 'UD3 Gestión PRL', done: false, rec1: true },
+          { id: 'IPE-4',  title: 'UD4 Medidas de prevención', done: false, rec1: true },
+          { id: 'IPE-5',  title: 'UD5 Relación laboral', done: false, rec1: true },
+          { id: 'IPE-6',  title: 'UD6 El contrato de trabajo', done: false, rec1: false },
+          { id: 'IPE-7',  title: 'UD7 La jornada de trabajo', done: false, rec1: false },
+          { id: 'IPE-8',  title: 'UD8 El salario', done: false, rec1: false },
+          { id: 'IPE-9',  title: 'UD9 Modificación y extinción del contrato', done: false, rec1: false },
+          { id: 'IPE-10', title: 'UD10 Búsqueda de empleo', done: false, rec1: false },
+          { id: 'IPE-11', title: 'UD11 Seguridad Social y desempleo', done: false, rec1: false }
+        ]
+      },
+      {
+        id: 'ING', sigla: 'ING', name: 'Inglés Profesional', icon: '🗣️', color: '#60a5fa',
+        professor: 'Raquel Rial', annualHours: 60, weeklySessions: 2,
+        maxAbsenceHours: 6.0, maxAbsenceSessions: 7, absences: 0,
+        eval1Status: 'Aprobada (5) ✓', eval1Passed: true,
+        rule: 'Mantenimiento continuo de vocabulario técnico y entregas.',
+        targetHours: 15, baseProb: 52, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'ING-1', title: 'UD1 Technical Reading & Docs', done: false, rec1: false },
+          { id: 'ING-2', title: 'UD2 Workplace Communication', done: false, rec1: false },
+          { id: 'ING-3', title: 'UD3 Software Projects & Presentations', done: false, rec1: false }
+        ]
+      },
+      {
+        id: 'SASP', sigla: 'SASP', name: 'Sostibilidade (SASP)', icon: '🌱', color: '#a855f7',
+        professor: 'Jorge Victorero', annualHours: 30, weeklySessions: 1,
+        maxAbsenceHours: 3.0, maxAbsenceSessions: 3, absences: 0,
+        eval1Status: 'Aprobada (8) ✓', eval1Passed: true,
+        rule: '⚠️ OJO: Solo 30h anuales — con 4 faltas sin justificar pierdes evaluación continua.',
+        targetHours: 8, baseProb: 68, realMinutes: 0, weightedMinutes: 0,
+        lastNote: '', lastNoteAt: null,
+        uds: [
+          { id: 'SASP-1', title: 'UD1 Sostibilidade nas organizacións [Superada ✓]', done: true, rec1: false },
+          { id: 'SASP-2', title: 'UD2 Retos ambientais e sociais [Superada ✓]', done: true, rec1: false },
+          { id: 'SASP-3', title: 'UD3 Os ODS no desempeño profesional [Superada ✓]', done: true, rec1: false },
+          { id: 'SASP-4', title: 'UD4 Economía verde e circular', done: false, rec1: false },
+          { id: 'SASP-5', title: 'UD5 Actividades sostibles e medioambiente', done: false, rec1: false },
+          { id: 'SASP-6', title: 'UD6 Plan de sostibilidade', done: false, rec1: false }
+        ]
+      }
+    ];
+
+    const LECTIVO_PLAN = {
+      1: ['PROG', 'PROG', 'SI', 'LMSXI', 'COMODIN'],
+      2: ['PROG', 'PROG', 'CD', 'BD', 'SI'],
+      3: ['PROG', 'PROG', 'LMSXI', 'SI', 'IPE'],
+      4: ['PROG', 'PROG', 'BD', 'CD', 'COMODIN'],
+      5: ['PROG', 'SI', 'LMSXI', 'CD', 'SASP']
+    };
+    const INTENSIVE_PLAN = ['PROG', 'PROG', 'PROG', 'SI', 'SI', 'LMSXI', 'LMSXI', 'CD', 'BD', 'COMODIN'];
+
+    function getBlocksForDate(dateKey) {
+      const info = getOfficialDayInfo(dateKey);
+      const dow = parseDateKey(dateKey).getDay();
+      const list = (info.type === 'lectivo') ? (LECTIVO_PLAN[dow] || LECTIVO_PLAN[1]) : INTENSIVE_PLAN;
+      const overrides = state.dailyBlockOverrides?.[dateKey] || {};
+      return list.map((origSubId, idx) => {
+        const id = `${dateKey}_b${idx}`;
+        const overridden = overrides[id];
+        return {
+          id,
+          originalSubjectId: origSubId,
+          subjectId: overridden || origSubId,
+          isOverridden: Boolean(overridden && overridden !== origSubId),
+          targetMin: 25
+        };
+      });
+    }
+
+    function createDefaultState() {
+      return {
+        version: '6.0',
+        updatedAt: Date.now(),
+        profile: { username: 'loputo', weekdayTargetMin: 120, weekendTargetMin: 240 },
+        audio: {
+          tickEnabled: true, tickVolume: 0.45, tickStyle: 'mecanico',
+          alarmEnabled: true, alarmVolume: 0.85,
+          sfxEnabled: true, sfxVolume: 0.65,
+          musicEnabled: false, musicVolume: 0.35
+        },
+        helpers: { wakeLock: true, vibrate: true },
+        sync: { autoSync: false, lastSyncAt: null },
+        xp: 0,
+        subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+        unjustifiedFullDays: { continuous: 0, discontinuous: 0 },
+        dailyLogs: {},
+        dailyBlockOverrides: {},
+        exams: [],
+        assignments: [],
+        contracts: { weekKey: getISOWeekKey(), claimed: [] },
+        stats: {
+          totalRealMinutes: 0, totalPomodoros: 0, cleanSessions: 0, blocks50Completed: 0,
+          completedExams: 0, completedAssignments: 0,
+          earlyBird: false, nightOwl: false, extraHonorDay: false,
+          currentStreak: 0, bestStreak: 0
+        },
+        unlockedAchievements: []
+      };
+    }
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        let migratedFromV5 = false;
+        if (!raw) {
+          const legacy = localStorage.getItem(LEGACY_V5_KEY);
+          if (legacy) { raw = legacy; migratedFromV5 = true; }
+        }
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const merged = {
+          ...def,
+          ...parsed,
+          version: '6.0',
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          audio: { ...def.audio, ...(parsed.audio || {}) },
+          helpers: { ...def.helpers, ...(parsed.helpers || {}) },
+          sync: { ...def.sync, ...(parsed.sync || {}) },
+          stats: { ...def.stats, ...(parsed.stats || {}) },
+          contracts: { ...def.contracts, ...(parsed.contracts || {}) },
+          unjustifiedFullDays: { ...def.unjustifiedFullDays, ...(parsed.unjustifiedFullDays || {}) },
+          dailyBlockOverrides: parsed.dailyBlockOverrides || {}
+        };
+        // Asegurar nuevos campos (lastNote, lastNoteAt) en cada asignatura
+        if (Array.isArray(merged.subjects)) {
+          merged.subjects = merged.subjects.map(s => ({
+            lastNote: '', lastNoteAt: null, ...s
+          }));
+        }
+        if (migratedFromV5) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        }
+        return merged;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let syncInProgress = false;
+
+    let ui = {
+      screen: 'title',
+      activeTab: 'misiones',
+      missionDate: getDateKey(),
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedDate: getDateKey(),
+      openSubjects: {},
+      trophyFilter: 'all'
+    };
+
+    let timer = {
+      preset: 'p25', libreMinutes: 35, modeId: 'practica',
+      subjectId: 'PROG', assignmentId: '', examId: '', blockRef: null,
+      label: 'Programación',
+      durationMs: 25 * 60 * 1000, accumulatedMs: 0,
+      startedAt: null, running: false, tickId: null, lastTickSecond: -1
+    };
+
+    // =========================================================================
+    // 4. UTILIDADES, CÁLCULO DE RACHA/ÓXIDO Y REPARTO 7 DÍAS
+    // =========================================================================
+    function saveState(triggerCloud = false) {
+      state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (triggerCloud && state.sync.autoSync && getStoredToken()) {
+        pushToGist(true);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function getDateKey(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getISOWeekKey(date = new Date()) {
+      const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function daysUntil(dateKey) {
+      return Math.round((parseDateKey(dateKey) - parseDateKey(getDateKey())) / 86400000);
+    }
+
+    function countdownLabel(dateKey) {
+      const d = daysUntil(dateKey);
+      if (d < 0) return `Hace ${Math.abs(d)}d`;
+      if (d === 0) return '¡HOY!';
+      if (d === 1) return '¡MAÑANA!';
+      return `En ${d} días`;
+    }
+
+    function getSubject(id) { return state.subjects.find(s => s.id === id); }
+
+    function getSubjectProfile(subId) {
+      return CONTINUITY_PROFILES[SUBJECT_PROFILE_MAP[subId] || 'bajo'];
+    }
+
+    // Cálculo automático de Racha y Óxido por asignatura a partir de state.dailyLogs
+    function getSubjectContinuity(subId) {
+      const profile = getSubjectProfile(subId);
+      const todayKey = getDateKey();
+      const todayDate = parseDateKey(todayKey);
+
+      // Sumar minutos reales por fecha para esta asignatura
+      const minsByDate = {};
+      Object.entries(state.dailyLogs).forEach(([dateKey, log]) => {
+        const total = (log.sessions || [])
+          .filter(s => s.subjectId === subId)
+          .reduce((acc, s) => acc + (Number(s.realMinutes) || 0), 0);
+        if (total > 0) minsByDate[dateKey] = total;
+      });
+
+      // Días válidos: ≥20 minutos reales en un mismo día
+      const validDates = Object.keys(minsByDate).filter(k => minsByDate[k] >= 20).sort();
+
+      if (validDates.length === 0) {
+        return {
+          profile,
+          status: 'unstarted',
+          badge: '🆕 Sin iniciar',
+          badgeCls: 'bg-slate-800 text-slate-300 border-slate-700',
+          daysSinceLastValid: null,
+          activeDaysLast7: 0,
+          rustPenalty: 0,
+          streakActive: false,
+          streakMult: 1.0,
+          graceLeft: profile.graceDays
+        };
+      }
+
+      const lastValidKey = validDates[validDates.length - 1];
+      const daysSinceLastValid = Math.max(0, Math.round((todayDate - parseDateKey(lastValidKey)) / 86400000));
+
+      // Días distintos válidos en los últimos 7 días (incluyendo hoy)
+      let activeDaysLast7 = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(todayDate);
+        d.setDate(todayDate.getDate() - i);
+        if ((minsByDate[getDateKey(d)] || 0) >= 20) activeDaysLast7++;
+      }
+
+      const streakActive = activeDaysLast7 >= profile.streakDays;
+      const streakMult = streakActive ? +(1 + profile.streakBonus).toFixed(2) : 1.0;
+
+      if (daysSinceLastValid > profile.graceDays) {
+        const overdue = daysSinceLastValid - profile.graceDays;
+        const rustPenalty = Math.min(profile.maxRust, Math.round(overdue * profile.decayPerDay));
+        return {
+          profile,
+          status: 'rusted',
+          badge: `🕸️ Oxidada (-${rustPenalty}% temp.)`,
+          badgeCls: 'bg-rose-500/20 text-rose-300 border-rose-500/45',
+          daysSinceLastValid,
+          activeDaysLast7,
+          rustPenalty,
+          streakActive: false,
+          streakMult: 1.0,
+          graceLeft: 0
+        };
+      }
+
+      const graceLeft = profile.graceDays - daysSinceLastValid;
+
+      if (streakActive) {
+        return {
+          profile,
+          status: 'streak',
+          badge: `🔥 En racha (+${Math.round(profile.streakBonus * 100)}%)`,
+          badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-400/50',
+          daysSinceLastValid,
+          activeDaysLast7,
+          rustPenalty: 0,
+          streakActive: true,
+          streakMult,
+          graceLeft
+        };
+      }
+
+      if (graceLeft === 0) {
+        return {
+          profile,
+          status: 'cooling',
+          badge: '⚠️ Enfriándose (último día)',
+          badgeCls: 'bg-orange-500/20 text-orange-300 border-orange-400/50',
+          daysSinceLastValid,
+          activeDaysLast7,
+          rustPenalty: 0,
+          streakActive: false,
+          streakMult: 1.0,
+          graceLeft: 0
+        };
+      }
+
+      return {
+        profile,
+        status: 'fresh',
+        badge: `✅ Fresca (${graceLeft}d gracia)`,
+        badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        daysSinceLastValid,
+        activeDaysLast7,
+        rustPenalty: 0,
+        streakActive: false,
+        streakMult: 1.0,
+        graceLeft
+      };
+    }
+
+    function calcBasePassProb(sub) {
+      if (!sub) return 0;
+      const targetMin = sub.targetHours * 60;
+      const ratio = targetMin > 0 ? (sub.weightedMinutes / targetMin) : 0;
+      const doneUds = sub.uds.filter(u => u.done).length;
+      const udBonus = sub.uds.length > 0 ? (doneUds / sub.uds.length) * 15 : 0;
+      return Math.min(95, Math.round(sub.baseProb + ratio * (95 - sub.baseProb) + udBonus * 0.4));
+    }
+
+    function calcPassProb(sub) {
+      if (!sub) return 0;
+      const base = calcBasePassProb(sub);
+      const cont = getSubjectContinuity(sub.id);
+      return Math.max(0, base - cont.rustPenalty);
+    }
+
+    function getLast7DaysDistribution() {
+      const today = parseDateKey(getDateKey());
+      const totals = {};
+      state.subjects.forEach(s => { totals[s.id] = 0; });
+      let grandTotal = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const log = state.dailyLogs[getDateKey(d)];
+        if (!log) continue;
+        (log.sessions || []).forEach(ses => {
+          const m = Number(ses.realMinutes) || 0;
+          if (totals[ses.subjectId] !== undefined) totals[ses.subjectId] += m;
+          grandTotal += m;
+        });
+      }
+      return { totals, grandTotal };
+    }
+
+    // Comodín Inteligente v6: 1) Examen, 2) Entrega, 3) Oxidada/Enfriándose (Crítico>Alto>Medio>Bajo), 4) Menor % efectivo
+    function getSmartComodinTarget() {
+      const nearEx = getNearestExam();
+      if (nearEx) return { kind: 'exam', subjectId: nearEx.subjectId, examId: nearEx.id, assignmentId: '', title: `Comodín 💀 ${nearEx.title} (${nearEx.subjectId})`, icon: '💀', color: '#ef4444' };
+
+      const nearAsg = getNearestAssignment();
+      if (nearAsg) return { kind: 'asg', subjectId: nearAsg.subjectId, examId: '', assignmentId: nearAsg.id, title: `Comodín 🔥 ${nearAsg.title} (${nearAsg.subjectId})`, icon: '🔥', color: '#f59e0b' };
+
+      const atRisk = state.subjects
+        .map(s => ({ sub: s, cont: getSubjectContinuity(s.id) }))
+        .filter(x => x.cont.status === 'rusted' || x.cont.status === 'cooling')
+        .sort((a, b) => (b.cont.profile.priority - a.cont.profile.priority) || (b.cont.rustPenalty - a.cont.rustPenalty));
+
+      if (atRisk.length > 0) {
+        const pick = atRisk[0];
+        const tag = pick.cont.status === 'rusted' ? `🕸️ -${pick.cont.rustPenalty}%` : '⚠️ Enfriándose';
+        return { kind: 'rust', subjectId: pick.sub.id, examId: '', assignmentId: '', title: `Comodín ${tag} → ${pick.sub.name}`, icon: pick.sub.icon, color: pick.sub.color };
+      }
+
+      const low = [...state.subjects].sort((a, b) => calcPassProb(a) - calcPassProb(b))[0];
+      return { kind: 'low', subjectId: low.id, examId: '', assignmentId: '', title: `Comodín → ${low.name}`, icon: low.icon, color: low.color };
+    }
+
+    function getLevelInfo(xp = state.xp) {
+      let level = 1, needed = 150, rem = xp;
+      while (rem >= needed) { rem -= needed; level++; needed = 150 + (level - 1) * 60; }
+      let rank = RPG_RANKS[0].title;
+      for (const r of RPG_RANKS) if (level >= r.minLvl) rank = r.title;
+      return { level, rank, currentXp: Math.floor(rem), nextXp: needed, pct: Math.min(100, Math.round((rem / needed) * 100)) };
+    }
+
+    function formatHM(mins) {
+      const h = Math.floor(mins / 60);
+      const m = Math.round(mins % 60);
+      return `${h}h ${String(m).padStart(2, '0')}m`;
+    }
+
+    function getNearestExam() {
+      const todayKey = getDateKey();
+      return state.exams.filter(e => !e.done && e.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+    }
+
+    function getNearestAssignment() {
+      const todayKey = getDateKey();
+      return state.assignments.filter(a => !a.completed && a.dueDate >= todayKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] || null;
+    }
+
+    function getNextMilestone() {
+      const todayKey = getDateKey();
+      const next = OFFICIAL_MILESTONES.find(m => m.date >= todayKey) || OFFICIAL_MILESTONES[OFFICIAL_MILESTONES.length - 1];
+      return { ...next, diffDays: Math.max(0, daysUntil(next.date)) };
+    }
+
+    function calcViabilityTo(endDateKey, demandFactor = 1.0) {
+      const today = parseDateKey(getDateKey());
+      const end = parseDateKey(endDateKey);
+      let availMin = 0, days = 0;
+      if (end >= today) {
+        const cur = new Date(today);
+        while (cur <= end) { availMin += getTargetMinutesForDate(getDateKey(cur)); days++; cur.setDate(cur.getDate() + 1); }
+      }
+      const availableHours = +(availMin / 60).toFixed(1);
+      let remainingDemand = 0;
+      state.subjects.forEach(s => { remainingDemand += Math.max(0, (s.targetHours * demandFactor) - (s.realMinutes / 60)); });
+      remainingDemand = +remainingDemand.toFixed(1);
+      return { days, availableHours, remainingDemand, balance: +(availableHours - remainingDemand).toFixed(1) };
+    }
+
+    function recalculateStreak() {
+      let streak = 0;
+      const today = new Date();
+      for (let i = 0; i < 150; i++) {
+        const d = new Date(today); d.setDate(today.getDate() - i);
+        const k = getDateKey(d);
+        const log = state.dailyLogs[k];
+        const target = getTargetMinutesForDate(k);
+        if (log && target > 0 && (log.minutes / target) >= 0.8) streak++;
+        else if (i === 0) continue;
+        else break;
+      }
+      state.stats.currentStreak = streak;
+      if (streak > state.stats.bestStreak) state.stats.bestStreak = streak;
+    }
+
+    // =========================================================================
+    // 5. SINCRONIZACIÓN MULTI-DISPOSITIVO (GITHUB GIST + AUTO-PULL + BOTÓN HUD)
+    // =========================================================================
+    function isClassroomMode() { return localStorage.getItem(GIST_CLASSROOM_KEY) === '1'; }
+    function getStoredToken() { return sessionStorage.getItem(GIST_TOKEN_KEY) || localStorage.getItem(GIST_TOKEN_KEY) || ''; }
+    function getStoredGistId() { return localStorage.getItem(GIST_ID_KEY) || sessionStorage.getItem(GIST_ID_KEY) || ''; }
+
+    function saveSyncCredentials(token, gistId, classroom) {
+      localStorage.setItem(GIST_CLASSROOM_KEY, classroom ? '1' : '0');
+      if (classroom) {
+        localStorage.removeItem(GIST_TOKEN_KEY);
+        if (token) sessionStorage.setItem(GIST_TOKEN_KEY, token); else sessionStorage.removeItem(GIST_TOKEN_KEY);
+      } else {
+        sessionStorage.removeItem(GIST_TOKEN_KEY);
+        if (token) localStorage.setItem(GIST_TOKEN_KEY, token); else localStorage.removeItem(GIST_TOKEN_KEY);
+      }
+      if (gistId) localStorage.setItem(GIST_ID_KEY, gistId); else localStorage.removeItem(GIST_ID_KEY);
+    }
+
+    function handleHeaderSyncClick() {
+      if (getStoredToken() && getStoredGistId()) {
+        AudioEngine.sfx('click');
+        pullFromGist(true, false);
+      } else {
+        openSettingsModal();
+      }
+    }
+
+    function updateSyncBadgeUI() {
+      const btn = document.getElementById('hud-sync-badge');
+      if (!btn) return;
+      if (syncInProgress) {
+        btn.textContent = '🔄 ...';
+        return;
+      }
+      if (getStoredToken()) {
+        const timeStr = state.sync.lastSyncAt
+          ? new Date(state.sync.lastSyncAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+          : 'Sync';
+        btn.textContent = `☁️ ${timeStr}`;
+      } else {
+        btn.textContent = '💾 Local';
+      }
+    }
+
+    async function pushToGist(silent = false) {
+      const token = getStoredToken();
+      if (!token) {
+        if (!silent) showToast('Falta Token de GitHub', 'Introduce tu Personal Access Token (permiso gist).', 'crimson');
+        return;
+      }
+      syncInProgress = true;
+      updateSyncBadgeUI();
+      const gistId = getStoredGistId();
+      const payload = {
+        description: 'DAM1 Study Quest v6 — Save Data (@loputo)',
+        public: false,
+        files: { 'dam1_study_quest_save.json': { content: JSON.stringify(state, null, 2) } }
+      };
+      try {
+        const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists';
+        const res = await fetch(url, {
+          method: gistId ? 'PATCH' : 'POST',
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!gistId && data.id) localStorage.setItem(GIST_ID_KEY, data.id);
+        state.sync.lastSyncAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!silent) {
+          AudioEngine.sfx('save');
+          showToast('☁️ Subido a GitHub Gist', `Sincronizado (${new Date().toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' })})`, 'emerald');
+        }
+      } catch (err) {
+        if (!silent) showToast('Error al subir a Gist', 'Revisa tu Token (scope gist) o conexión.', 'crimson');
+      } finally {
+        syncInProgress = false;
+        render();
+      }
+    }
+
+    async function pullFromGist(smart = false, silent = false) {
+      const token = getStoredToken();
+      const gistId = getStoredGistId();
+      if (!token || !gistId) {
+        if (!silent) showToast('Configura Token y Gist ID', 'Necesitas ambos para sincronizar.', 'crimson');
+        return;
+      }
+      syncInProgress = true;
+      updateSyncBadgeUI();
+      try {
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const file = data.files?.['dam1_study_quest_save.json'];
+        if (!file || !file.content) throw new Error('Archivo no encontrado');
+        const remote = JSON.parse(file.content);
+
+        if (smart) {
+          const localTime = state.updatedAt || 0;
+          const remoteTime = remote.updatedAt || 0;
+          if (localTime > remoteTime + 2000) {
+            syncInProgress = false;
+            if (!silent || state.sync.autoSync) await pushToGist(silent);
+            return;
+          }
+          if (Math.abs(localTime - remoteTime) <= 2000) {
+            state.sync.lastSyncAt = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (!silent) showToast('☁️ Ya estás al día', 'Local y nube coinciden.', 'neon');
+            return;
+          }
+        }
+        const def = createDefaultState();
+        state = {
+          ...def,
+          ...remote,
+          version: '6.0',
+          dailyBlockOverrides: remote.dailyBlockOverrides || {},
+          subjects: (remote.subjects || def.subjects).map(s => ({ lastNote: '', lastNoteAt: null, ...s }))
+        };
+        state.sync.lastSyncAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        recalculateStreak();
+        if (!silent) AudioEngine.sfx('save');
+        showToast('☁️ Sincronizado desde GitHub', 'Tu progreso está actualizado.', 'emerald');
+        if (!silent) closeModal();
+      } catch (err) {
+        if (!silent) showToast('Error al sincronizar', 'Verifica Token y Gist ID.', 'crimson');
+      } finally {
+        syncInProgress = false;
+        render();
+      }
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Copiado al portapapeles', text, 'neon'); } catch (e) {}
+      ta.remove();
+    }
+
+    // =========================================================================
+    // 6. TEMPORIZADOR ESTRICTO + NOTA DE CIERRE ("¿DÓNDE LO DEJÉ?")
+    // =========================================================================
+    function getElapsedMs() {
+      if (!timer.running || !timer.startedAt) return timer.accumulatedMs;
+      return timer.accumulatedMs + (Date.now() - timer.startedAt);
+    }
+    function getRemainingMs() { return Math.max(0, timer.durationMs - getElapsedMs()); }
+    function formatClock(ms) {
+      const sec = Math.ceil(ms / 1000);
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+    function isBreak() { return timer.preset === 'b5' || timer.preset === 'b10'; }
+
+    function setPreset(p) {
+      if (timer.running || timer.accumulatedMs > 0) {
+        showToast('Combate en curso', 'Finaliza o descarta la sesión actual antes de cambiar.', 'crimson');
+        return;
+      }
+      AudioEngine.sfx('click');
+      timer.preset = p;
+      timer.durationMs = (p === 'p25' ? 25 : p === 'p50' ? 50 : p === 'b5' ? 5 : p === 'b10' ? 10 : timer.libreMinutes) * 60 * 1000;
+      render();
+    }
+
+    function setLibreMin(v) {
+      if (timer.running || timer.accumulatedMs > 0) return;
+      timer.libreMinutes = Math.max(10, Math.min(90, parseInt(v, 10) || 35));
+      if (timer.preset === 'libre') timer.durationMs = timer.libreMinutes * 60 * 1000;
+      render();
+    }
+
+    function toggleTimer() {
+      AudioEngine.unlock();
+      if (timer.running) {
+        timer.accumulatedMs += (Date.now() - timer.startedAt);
+        timer.startedAt = null; timer.running = false;
+        if (timer.tickId) { clearInterval(timer.tickId); timer.tickId = null; }
+        AudioEngine.sfx('pause'); syncWakeLock(); render();
+      } else {
+        timer.startedAt = Date.now(); timer.running = true;
+        timer.lastTickSecond = Math.floor(getElapsedMs() / 1000);
+        AudioEngine.playAlarm('start'); AudioEngine.syncBgm(); syncWakeLock();
+        timer.tickId = setInterval(onTimerTick, 200);
+        render();
+      }
+    }
+
+    function onTimerTick() {
+      const rem = getRemainingMs();
+      const elapsedSec = Math.floor(getElapsedMs() / 1000);
+      if (elapsedSec !== timer.lastTickSecond && rem > 0) {
+        timer.lastTickSecond = elapsedSec;
+        if (!isBreak()) AudioEngine.playTick();
+      }
+      if (rem <= 0) {
+        clearInterval(timer.tickId); timer.tickId = null; timer.running = false; timer.startedAt = null;
+        syncWakeLock(); triggerVibration();
+        if (isBreak()) {
+          timer.accumulatedMs = 0; timer.preset = 'p25'; timer.durationMs = 25 * 60 * 1000;
+          AudioEngine.playAlarm('breakEnd');
+          showToast('Descanso terminado', '¡De vuelta al combate!', 'emerald');
+          render();
+        } else {
+          commitSession(timer.durationMs / 60000, true);
+        }
+        return;
+      }
+      const digits = document.getElementById('timer-digits');
+      const ring = document.getElementById('timer-ring');
+      const elLbl = document.getElementById('timer-elapsed');
+      const btnFin = document.getElementById('btn-finish-save');
+      if (digits) digits.textContent = formatClock(rem);
+      if (elLbl) elLbl.textContent = `Tiempo real: ${Math.floor(elapsedSec / 60)}m ${String(elapsedSec % 60).padStart(2, '0')}s`;
+      if (ring) ring.style.strokeDashoffset = (2 * Math.PI * 84) * (1 - Math.min(1, getElapsedMs() / timer.durationMs));
+      if (btnFin && !isBreak()) {
+        btnFin.textContent = elapsedSec < 60
+          ? '✕ Descartar sesión (< 1 min real)'
+          : `⏹ Finalizar y guardar real (${Math.floor(elapsedSec / 60)}m ${String(elapsedSec % 60).padStart(2, '0')}s)`;
+      }
+    }
+
+    function requestFinishEarly() {
+      const elapsedSec = Math.floor(getElapsedMs() / 1000);
+      if (isBreak()) {
+        if (timer.tickId) { clearInterval(timer.tickId); timer.tickId = null; }
+        timer.running = false; timer.startedAt = null; timer.accumulatedMs = 0;
+        timer.preset = 'p25'; timer.durationMs = 25 * 60 * 1000;
+        syncWakeLock(); render(); return;
+      }
+      if (elapsedSec < 60) {
+        showModal(`
+          <h3 class="text-base font-rpg font-extrabold text-white mb-2">¿Descartar sesión?</h3>
+          <p class="text-xs text-slate-400 mb-4">Llevas menos de 1 minuto real (${elapsedSec}s). No se sumará tiempo ni XP.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Seguir</button>
+            <button onclick="discardTimerSession()" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-rpg font-bold">Descartar</button>
+          </div>
+        `);
+        return;
+      }
+      if (timer.tickId) { clearInterval(timer.tickId); timer.tickId = null; }
+      timer.running = false; timer.startedAt = null; syncWakeLock();
+      commitSession(+(elapsedSec / 60).toFixed(2), false);
+    }
+
+    function discardTimerSession() {
+      if (timer.tickId) { clearInterval(timer.tickId); timer.tickId = null; }
+      timer.running = false; timer.startedAt = null; timer.accumulatedMs = 0;
+      syncWakeLock(); closeModal(); AudioEngine.sfx('pause');
+      showToast('Sesión descartada', '', 'crimson'); render();
+    }
+
+    function saveSubjectNote(subId, noteText, silent = false) {
+      const sub = getSubject(subId);
+      if (!sub) return;
+      sub.lastNote = noteText.trim();
+      sub.lastNoteAt = sub.lastNote ? Date.now() : null;
+      saveState(true);
+      if (!silent) {
+        AudioEngine.sfx('save');
+        showToast(sub.lastNote ? '📝 Nota guardada' : 'Nota eliminada', sub.name, 'neon');
+      }
+      render();
+    }
+
+    function openEditNoteModal(subId) {
+      const sub = getSubject(subId);
+      if (!sub) return;
+      AudioEngine.sfx('click');
+      showModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-rpg font-extrabold text-white">📝 ¿Dónde lo dejaste en ${escapeHtml(sub.sigla)}?</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+        <input id="quick-note-input" type="text" maxlength="140" value="${escapeHtml(sub.lastNote || '')}" placeholder="Ej: Atascado en el for del ej. 6 / Falta formulario" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mb-3" />
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="saveSubjectNote('${sub.id}', ''); closeModal();" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Limpiar nota</button>
+          <button onclick="saveSubjectNote('${sub.id}', document.getElementById('quick-note-input').value); closeModal();" class="py-2.5 rounded-xl rpg-btn-primary text-white text-xs font-rpg font-bold">Guardar nota</button>
+        </div>
+      `);
+    }
+
+    function commitSession(realMinutes, isFullBlock) {
+      const mode = STUDY_MODES.find(m => m.id === timer.modeId) || STUDY_MODES[0];
+      const sub = getSubject(timer.subjectId);
+      const contBefore = sub ? getSubjectContinuity(sub.id) : { streakMult: 1.0, rustPenalty: 0 };
+      const totalMult = +(mode.mult * contBefore.streakMult).toFixed(3);
+      const weightedMin = +(realMinutes * totalMult).toFixed(2);
+      const earnedXp = Math.round(realMinutes * 2.4 * totalMult) + (isFullBlock ? 25 : 0);
+
+      const prevProb = sub ? calcPassProb(sub) : 0;
+      if (sub) {
+        sub.realMinutes = +(sub.realMinutes + realMinutes).toFixed(2);
+        sub.weightedMinutes = +(sub.weightedMinutes + weightedMin).toFixed(2);
+      }
+
+      if (timer.assignmentId) {
+        const asg = state.assignments.find(a => a.id === timer.assignmentId);
+        if (asg) asg.donePomodoros = +(asg.donePomodoros + realMinutes / 25).toFixed(2);
+      }
+
+      const now = new Date();
+      const todayKey = getDateKey(now);
+      if (!state.dailyLogs[todayKey]) state.dailyLogs[todayKey] = { minutes: 0, blockMins: {}, sessions: [] };
+      state.dailyLogs[todayKey].minutes = +(state.dailyLogs[todayKey].minutes + realMinutes).toFixed(2);
+      if (timer.blockRef) {
+        const bk = timer.blockRef.dateKey;
+        if (!state.dailyLogs[bk]) state.dailyLogs[bk] = { minutes: 0, blockMins: {}, sessions: [] };
+        state.dailyLogs[bk].blockMins[timer.blockRef.blockId] = +((state.dailyLogs[bk].blockMins[timer.blockRef.blockId] || 0) + realMinutes).toFixed(2);
+      }
+
+      state.dailyLogs[todayKey].sessions.unshift({
+        time: now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+        subjectId: timer.subjectId,
+        realMinutes: +realMinutes.toFixed(1),
+        modeId: timer.modeId,
+        preset: timer.preset,
+        fullBlock: isFullBlock,
+        xp: earnedXp
+      });
+
+      state.stats.totalRealMinutes = +(state.stats.totalRealMinutes + realMinutes).toFixed(2);
+      state.stats.totalPomodoros = +(state.stats.totalPomodoros + realMinutes / 25).toFixed(2);
+      if (isFullBlock) {
+        state.stats.cleanSessions++;
+        if (timer.preset === 'p50') state.stats.blocks50Completed++;
+      }
+      if (now.getHours() < 9) state.stats.earlyBird = true;
+      if (now.getHours() >= 22) state.stats.nightOwl = true;
+      if (state.dailyLogs[todayKey].minutes >= getTargetMinutesForDate(todayKey) * 1.2) state.stats.extraHonorDay = true;
+
+      timer.accumulatedMs = 0;
+      recalculateStreak();
+      addXp(earnedXp);
+      checkAchievements();
+      saveState(true);
+
+      const newProb = sub ? calcPassProb(sub) : 0;
+      const contAfter = sub ? getSubjectContinuity(sub.id) : null;
+      const rustCleared = contBefore.rustPenalty > 0 && contAfter && contAfter.rustPenalty === 0;
+
+      if (isFullBlock) AudioEngine.playAlarm('victory'); else AudioEngine.sfx('save');
+
+      showModal(`
+        <div class="text-center py-1">
+          <div class="text-3xl mb-1.5">${isFullBlock ? '🏆⚔️' : '⏱️✅'}</div>
+          <p class="text-[11px] font-rpg font-bold ${isFullBlock ? 'text-emerald-400' : 'text-sky-300'} uppercase tracking-widest">
+            ${isFullBlock ? '¡COMBATE LIMPIO 100%!' : 'TIEMPO REAL GUARDADO'}
+          </p>
+          <h3 class="text-xl font-rpg font-extrabold text-white mt-1">+${earnedXp} XP ${isFullBlock ? '<span class="text-xs text-amber-300">(+25 bonus)</span>' : ''}</h3>
+          <p class="text-xs text-slate-300 mt-1">${escapeHtml(sub.name)}: <strong>${realMinutes.toFixed(1)} min</strong> · ${prevProb}% → <strong class="text-emerald-400">${newProb}%</strong></p>
+          ${rustCleared ? '<p class="text-[11px] text-emerald-300 font-bold mt-1">✨ ¡Óxido limpiado! Has recuperado tu porcentaje real.</p>' : ''}
+
+          <div class="mt-3 text-left bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+            <label class="block text-[10px] font-rpg font-bold text-sky-300 uppercase mb-1">📝 ¿Dónde lo dejaste? (opcional, 1 línea)</label>
+            <input id="session-close-note" type="text" maxlength="140" value="${escapeHtml(sub.lastNote || '')}" placeholder="Ej: Atascado en el for del ej. 6..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+          </div>
+
+          ${isFullBlock ? `
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button onclick="saveNoteAndBreak('${sub.id}','b5')" class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-rpg font-bold text-xs">☕ Descanso 5m</button>
+              <button onclick="saveNoteAndBreak('${sub.id}','b10')" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-rpg font-bold text-xs">🔋 Descanso 10m</button>
+            </div>
+          ` : ''}
+          <button onclick="saveNoteAndClose('${sub.id}')" class="w-full mt-2 py-2.5 rounded-xl rpg-btn-primary text-white font-rpg font-bold text-xs">Guardar nota y continuar</button>
+        </div>
+      `);
+      render();
+    }
+
+    function saveNoteAndClose(subId) {
+      const inp = document.getElementById('session-close-note');
+      if (inp) saveSubjectNote(subId, inp.value, true);
+      closeModal();
+    }
+
+    function saveNoteAndBreak(subId, preset) {
+      const inp = document.getElementById('session-close-note');
+      if (inp) saveSubjectNote(subId, inp.value, true);
+      closeModal();
+      setPreset(preset);
+      toggleTimer();
+    }
+
+    // =========================================================================
+    // 7. LOGROS (24 EN 5 RAMAS) Y CONTRATOS SEMANALES (6)
+    // =========================================================================
+    function getWeeklySessions() {
+      const wk = getISOWeekKey();
+      const res = [];
+      Object.entries(state.dailyLogs).forEach(([k, l]) => {
+        if (getISOWeekKey(parseDateKey(k)) === wk) (l.sessions || []).forEach(s => res.push({ ...s, dateKey: k }));
+      });
+      return res;
+    }
+
+    function getWeeklyContracts() {
+      const wk = getISOWeekKey();
+      if (state.contracts.weekKey !== wk) { state.contracts = { weekKey: wk, claimed: [] }; saveState(); }
+      const ws = getWeeklySessions();
+      const progP = ws.filter(s => s.subjectId === 'PROG' && s.modeId === 'practica').reduce((a, s) => a + s.realMinutes / 25, 0);
+      const siP = ws.filter(s => s.subjectId === 'SI').reduce((a, s) => a + s.realMinutes / 25, 0);
+      const lmP = ws.filter(s => s.subjectId === 'LMSXI').reduce((a, s) => a + s.realMinutes / 25, 0);
+      const cdP = ws.filter(s => s.subjectId === 'CD').reduce((a, s) => a + s.realMinutes / 25, 0);
+      const b50 = ws.filter(s => s.preset === 'p50' && s.fullBlock).length;
+      let greenDays = 0;
+      Object.entries(state.dailyLogs).forEach(([k, l]) => {
+        if (getISOWeekKey(parseDateKey(k)) === wk && (l.minutes / getTargetMinutesForDate(k)) >= 0.8) greenDays++;
+      });
+
+      return [
+        { id: 'c1', title: 'Forja en Java', desc: '8 pomodoros de Práctica en PROG', xp: 150, prog: +progP.toFixed(1), max: 8 },
+        { id: 'c2', title: 'Domador de VM', desc: '5 pomodoros en Sistemas Informáticos', xp: 120, prog: +siP.toFixed(1), max: 5 },
+        { id: 'c3', title: 'Maquetador Fiel', desc: '4 pomodoros en LMSXI', xp: 110, prog: +lmP.toFixed(1), max: 4 },
+        { id: 'c4', title: 'Guardián de Contornos', desc: '3 pomodoros en CD', xp: 100, prog: +cdP.toFixed(1), max: 3 },
+        { id: 'c5', title: 'Semana en Verde', desc: 'Cumple ≥80% en 5 días esta semana', xp: 200, prog: greenDays, max: 5 },
+        { id: 'c6', title: 'Enfoque Profundo', desc: '3 bloques de 50m sin abandonar', xp: 140, prog: b50, max: 3 }
+      ].map(c => ({ ...c, done: c.prog >= c.max, claimed: state.contracts.claimed.includes(c.id) }));
+    }
+
+    function claimContract(id) {
+      const c = getWeeklyContracts().find(x => x.id === id);
+      if (!c || !c.done || c.claimed) return;
+      state.contracts.claimed.push(id);
+      addXp(c.xp); AudioEngine.sfx('achievement'); saveState(true);
+      showToast(`¡Contrato Reclamado: ${c.title}!`, `+${c.xp} XP`, 'gold');
+      render();
+    }
+
+    function getAllAchievements() {
+      const s = state.stats;
+      const greenDays = Object.entries(state.dailyLogs).filter(([k, l]) => (l.minutes / getTargetMinutesForDate(k)) >= 0.8).length;
+      const rec1Done = state.subjects.reduce((a, sub) => a + sub.uds.filter(u => u.rec1 && u.done).length, 0);
+      const progH = +((getSubject('PROG')?.realMinutes || 0) / 60).toFixed(1);
+      const siH = +((getSubject('SI')?.realMinutes || 0) / 60).toFixed(1);
+      const lmH = +((getSubject('LMSXI')?.realMinutes || 0) / 60).toFixed(1);
+      const cdH = +((getSubject('CD')?.realMinutes || 0) / 60).toFixed(1);
+      const bdH = +((getSubject('BD')?.realMinutes || 0) / 60).toFixed(1);
+
+      return [
+        { id: 'a1',  cat: 'constancia', icon: '🟩', title: 'Primer Día Verde', desc: 'Cumple ≥80% en un día.', prog: Math.min(1, greenDays), max: 1 },
+        { id: 'a2',  cat: 'constancia', icon: '🔥', title: 'Racha 3 Días', desc: '3 días seguidos en verde.', prog: Math.min(3, s.bestStreak), max: 3 },
+        { id: 'a3',  cat: 'constancia', icon: '🛡️', title: 'Racha 7 Días', desc: 'Una semana completa en verde.', prog: Math.min(7, s.bestStreak), max: 7 },
+        { id: 'a4',  cat: 'constancia', icon: '⚔️', title: 'Racha 14 Días', desc: 'Dos semanas sin fallar.', prog: Math.min(14, s.bestStreak), max: 14 },
+        { id: 'a5',  cat: 'constancia', icon: '👑', title: 'Racha 30 Días', desc: 'Disciplina de acero.', prog: Math.min(30, s.bestStreak), max: 30 },
+        { id: 'a6',  cat: 'maestria', icon: '☕', title: 'Forjador Java', desc: '15h reales en Programación.', prog: Math.min(15, progH), max: 15 },
+        { id: 'a7',  cat: 'maestria', icon: '💻', title: 'Maestro Consolas', desc: '12h reales en Sistemas.', prog: Math.min(12, siH), max: 12 },
+        { id: 'a8',  cat: 'maestria', icon: '🎨', title: 'Arquitecto CSS3', desc: '10h reales en LMSXI.', prog: Math.min(10, lmH), max: 10 },
+        { id: 'a9',  cat: 'maestria', icon: '🔧', title: 'Señor de Git/UML', desc: '8h reales en Contornos.', prog: Math.min(8, cdH), max: 8 },
+        { id: 'a10', cat: 'maestria', icon: '🗄️', title: 'Guardián SQL', desc: '10h reales en Bases de Datos.', prog: Math.min(10, bdH), max: 10 },
+        { id: 'a11', cat: 'combate', icon: '🗡️', title: 'Primera Sangre', desc: 'Completa tu 1er pomodoro.', prog: Math.min(1, Math.floor(s.totalPomodoros)), max: 1 },
+        { id: 'a12', cat: 'combate', icon: '💎', title: 'Combate Limpio', desc: '5 sesiones completas hasta 00:00.', prog: Math.min(5, s.cleanSessions), max: 5 },
+        { id: 'a13', cat: 'combate', icon: '🧱', title: 'Tanque 50m', desc: '5 bloques de 50 minutos.', prog: Math.min(5, s.blocks50Completed), max: 5 },
+        { id: 'a14', cat: 'combate', icon: '🏛️', title: 'Centurión', desc: '50 pomodoros reales.', prog: Math.min(50, Math.floor(s.totalPomodoros)), max: 50 },
+        { id: 'a15', cat: 'combate', icon: '🐉', title: 'Leyenda DAM', desc: '150 pomodoros reales.', prog: Math.min(150, Math.floor(s.totalPomodoros)), max: 150 },
+        { id: 'a16', cat: 'jefes', icon: '💀', title: 'Primer Jefe Caído', desc: 'Marca tu 1er examen como hecho.', prog: Math.min(1, s.completedExams), max: 1 },
+        { id: 'a17', cat: 'jefes', icon: '⚔️', title: 'Cazador de Jefes', desc: 'Completa 5 exámenes programados.', prog: Math.min(5, s.completedExams), max: 5 },
+        { id: 'a18', cat: 'jefes', icon: '🔥', title: 'Bombero de Entregas', desc: 'Completa 3 entregas / trabajos.', prog: Math.min(3, s.completedAssignments), max: 3 },
+        { id: 'a19', cat: 'jefes', icon: '⚡', title: 'Fénix 1ª Eval', desc: 'Domina 5 UDs de recuperación.', prog: Math.min(5, rec1Done), max: 5 },
+        { id: 'a20', cat: 'jefes', icon: '🏆', title: 'Remontada Total', desc: 'Domina 10 UDs de recuperación.', prog: Math.min(10, rec1Done), max: 10 },
+        { id: 'a21', cat: 'secretos', icon: '🌅', title: 'Madrugador', desc: 'Estudia antes de las 09:00.', prog: s.earlyBird ? 1 : 0, max: 1 },
+        { id: 'a22', cat: 'secretos', icon: '🦉', title: 'Búho Nocturno', desc: 'Estudia después de las 22:00.', prog: s.nightOwl ? 1 : 0, max: 1 },
+        { id: 'a23', cat: 'secretos', icon: '🌟', title: 'Extra de Honor', desc: 'Supera el 120% del objetivo en un día.', prog: s.extraHonorDay ? 1 : 0, max: 1 },
+        { id: 'a24', cat: 'secretos', icon: '🌱', title: 'Escudo SASP', desc: '0 faltas en Sostibilidade.', prog: (getSubject('SASP')?.absences || 0) === 0 ? 1 : 0, max: 1 }
+      ].map(a => ({ ...a, unlocked: a.prog >= a.max }));
+    }
+
+    function checkAchievements() {
+      getAllAchievements().forEach(a => {
+        if (a.unlocked && !state.unlockedAchievements.includes(a.id)) {
+          state.unlockedAchievements.push(a.id);
+          state.xp += 35;
+          AudioEngine.sfx('achievement');
+          showToast(`🏆 ¡Logro: ${a.title}!`, `${a.desc} (+35 XP)`, 'gold');
+        }
+      });
+    }
+
+    function addXp(amount) {
+      const before = getLevelInfo(state.xp).level;
+      state.xp += amount;
+      const after = getLevelInfo(state.xp);
+      if (after.level > before) {
+        AudioEngine.sfx('levelup');
+        showToast(`✨ ¡SUBIDA A NIVEL ${after.level}!`, `@${state.profile.username} · ${after.rank}`, 'gold');
+      }
+    }
+
+    // =========================================================================
+    // 8. PANTALLA DE TÍTULO RPG INTERACTIVA
+    // =========================================================================
+    function renderTitleScreen() {
+      const lvl = getLevelInfo(state.xp);
+      const nextExam = getNearestExam();
+      const nextMile = getNextMilestone();
+
+      document.getElementById('title-screen').innerHTML = `
+        <div class="flex flex-col items-center text-center pt-2 animate-slide-up">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500/20 via-indigo-500/20 to-amber-500/20 border border-sky-400/40 flex items-center justify-center mb-3 animate-float">
+            <span class="text-3xl">⚔️</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-rpg font-extrabold tracking-wide text-white">DAM1 STUDY QUEST</h1>
+            <span class="text-[10px] font-rpg font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/40">v6</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">IES Armando Cotarelo Valledor · 1º DAM (2026–27)</p>
+        </div>
+
+        <div class="space-y-3 my-4 animate-slide-up">
+          <div class="rpg-card-gold rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 p-[1.5px]">
+                  <div class="w-full h-full rounded-[10px] bg-[#0f1526] flex flex-col items-center justify-center">
+                    <span class="text-[8px] font-rpg font-bold text-amber-400 leading-none">NV</span>
+                    <span class="text-base font-rpg font-extrabold text-white leading-none">${lvl.level}</span>
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm font-rpg font-extrabold text-white">@${escapeHtml(state.profile.username)}</p>
+                  <p class="text-[11px] text-amber-300 font-semibold">${escapeHtml(lvl.rank)}</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-rpg font-extrabold text-amber-400">🔥 ${state.stats.currentStreak}d racha</p>
+                <p class="text-[11px] font-rpg text-sky-300">${formatHM(state.stats.totalRealMinutes)}</p>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:${lvl.pct}%"></div>
+            </div>
+            <p class="text-[10px] font-rpg text-slate-400 mt-1 text-right">${lvl.currentXp} / ${lvl.nextXp} XP</p>
+          </div>
+
+          <div class="space-y-2">
+            ${nextExam ? `
+              <div class="rpg-card-crimson rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[9px] font-rpg font-bold uppercase text-rose-300">💀 PRÓXIMO JEFE (${nextExam.subjectId})</span>
+                  <p class="text-xs font-bold text-white truncate">${escapeHtml(nextExam.title)}</p>
+                </div>
+                <span class="shrink-0 text-xs font-rpg font-extrabold px-2.5 py-1 rounded-xl bg-rose-500/25 border border-rose-400/50 text-rose-200">${countdownLabel(nextExam.date)}</span>
+              </div>
+            ` : ''}
+
+            <div class="rpg-card rounded-2xl p-3 border-sky-500/30 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[9px] font-rpg font-bold uppercase text-sky-400">📅 PRÓXIMO HITO OFICIAL</span>
+                <p class="text-xs font-bold text-white truncate">${nextMile.icon} ${escapeHtml(nextMile.title)}</p>
+              </div>
+              <span class="shrink-0 text-xs font-rpg font-extrabold px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300">${nextMile.diffDays}d</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 animate-slide-up">
+          <button onclick="enterApp('misiones')" class="w-full py-3.5 px-4 rounded-2xl rpg-btn-primary text-white font-rpg font-extrabold text-sm flex items-center justify-between active:scale-[0.98] transition-transform">
+            <span>⚔️ JUGAR / ENTRAR AL PANEL</span><span>→</span>
+          </button>
+          <button onclick="enterApp('calendario')" class="w-full py-3 px-4 rounded-2xl rpg-card hover:border-rose-400/60 text-slate-100 font-rpg font-bold text-xs flex items-center justify-between active:scale-[0.98] transition-all">
+            <span>📅 CALENDARIO & EXÁMENES</span><span class="text-rose-400">💀 🔥 →</span>
+          </button>
+          <button onclick="openAbsencesModal()" class="w-full py-3 px-4 rounded-2xl rpg-card hover:border-amber-400/60 text-slate-100 font-rpg font-bold text-xs flex items-center justify-between active:scale-[0.98] transition-all">
+            <span>🛡️ ESCUDO DE FALTAS (10%)</span><span class="text-amber-400">Normativa →</span>
+          </button>
+          <button onclick="openSettingsModal()" class="w-full py-3 px-4 rounded-2xl rpg-card hover:border-sky-400/60 text-slate-300 font-rpg font-bold text-xs flex items-center justify-between active:scale-[0.98] transition-all">
+            <span>⚙️ CONFIGURACIÓN, AUDIO & SYNC</span><span class="text-sky-400">${getStoredToken() ? '☁️ Gist' : '💾 Local'}</span>
+          </button>
+        </div>
+
+        <p class="text-[10px] text-center text-slate-500 mt-4">PWA Offline · Racha/Óxido Activo · Sync GitHub Gist</p>
+      `;
+    }
+
+    function enterApp(tab = 'misiones') {
+      AudioEngine.unlock(); AudioEngine.playAlarm('start');
+      ui.screen = 'app'; ui.activeTab = tab;
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('main-shell').classList.remove('hidden');
+      AudioEngine.syncBgm(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToTitle() {
+      AudioEngine.sfx('click'); ui.screen = 'title';
+      document.getElementById('main-shell').classList.add('hidden');
+      document.getElementById('title-screen').classList.remove('hidden');
+      renderTitleScreen();
+    }
+
+    function switchTab(tab) {
+      AudioEngine.sfx('tab'); ui.activeTab = tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 9. RENDERIZADO GENERAL Y 5 PESTAÑAS
+    // =========================================================================
+    function render() {
+      if (ui.screen === 'title') { renderTitleScreen(); return; }
+      const lvl = getLevelInfo(state.xp);
+      document.getElementById('hud-level').textContent = lvl.level;
+      document.getElementById('hud-user').textContent = state.profile.username;
+      document.getElementById('hud-rank').textContent = lvl.rank;
+      document.getElementById('hud-streak').textContent = state.stats.currentStreak;
+      document.getElementById('hud-xp-bar').style.width = `${lvl.pct}%`;
+      document.getElementById('hud-xp-text').textContent = `${lvl.currentXp} / ${lvl.nextXp} XP`;
+      updateSyncBadgeUI();
+
+      const tabs = [
+        { id: 'misiones',   label: 'Misiones',   icon: '📜' },
+        { id: 'combate',    label: 'Combate',    icon: '⏱️' },
+        { id: 'progreso',   label: 'Progreso',   icon: '🗺️' },
+        { id: 'calendario', label: 'Calendario', icon: '📅' },
+        { id: 'logros',     label: 'Logros',     icon: '🏆' }
+      ];
+      document.getElementById('bottom-nav').innerHTML = tabs.map(t => {
+        const active = ui.activeTab === t.id;
+        const pulse = t.id === 'combate' && timer.running ? '<span class="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>' : '';
+        return `
+          <button onclick="switchTab('${t.id}')" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-all min-h-[52px] ${active ? 'bg-sky-500/15 text-sky-300 border border-sky-500/35' : 'text-slate-400 hover:text-slate-200 border border-transparent'}">
+            ${pulse}
+            <span class="text-base leading-none mb-0.5">${t.icon}</span>
+            <span class="text-[10px] font-rpg font-bold">${t.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const main = document.getElementById('main-content');
+      if (ui.activeTab === 'misiones') main.innerHTML = renderMisiones();
+      else if (ui.activeTab === 'combate') main.innerHTML = renderCombate();
+      else if (ui.activeTab === 'progreso') main.innerHTML = renderProgreso();
+      else if (ui.activeTab === 'calendario') main.innerHTML = renderCalendario();
+      else if (ui.activeTab === 'logros') main.innerHTML = renderLogros();
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 1: MISIONES + RADAR (CON EDITAR) + BLOQUES FLEXIBLES (⇄)
+    // -------------------------------------------------------------------------
+    function renderMisiones() {
+      const k = ui.missionDate;
+      const dObj = parseDateKey(k);
+      const info = getOfficialDayInfo(k);
+      const targetMin = getTargetMinutesForDate(k);
+      const log = state.dailyLogs[k] || { minutes: 0, blockMins: {} };
+      const pct = Math.min(100, Math.round((log.minutes / targetMin) * 100));
+      const blocks = getBlocksForDate(k);
+      const comodin = getSmartComodinTarget();
+
+      const threats = [
+        ...state.exams.filter(e => !e.done).map(e => ({ kind: 'exam', date: e.date, item: e })),
+        ...state.assignments.filter(a => !a.completed).map(a => ({ kind: 'asg', date: a.dueDate, item: a }))
+      ].sort((a, b) => a.date.localeCompare(b.date));
+
+      const yest = new Date(); yest.setDate(yest.getDate() - 1);
+      const tom = new Date(); tom.setDate(tom.getDate() + 1);
+
+      return `
+        <div class="space-y-4 animate-slide-up">
+          <!-- Radar de Amenazas -->
+          <section class="rpg-card rounded-2xl p-3.5 border-rose-500/30">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h2 class="text-xs font-rpg font-extrabold uppercase tracking-wider text-rose-300">🚨 Radar de Amenazas (${threats.length})</h2>
+              <div class="flex gap-1.5">
+                <button onclick="openAddExamModal('${getDateKey()}')" class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[10px] font-rpg font-bold">+ 💀 Examen</button>
+                <button onclick="openAddAssignmentModal('${getDateKey()}')" class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[10px] font-rpg font-bold">+ 🔥 Entrega</button>
+              </div>
+            </div>
+            ${threats.length === 0 ? `
+              <p class="text-[11px] text-slate-400">Sin exámenes ni entregas programados. Pulsa arriba o en el Calendario para añadirlos.</p>
+            ` : `
+              <div class="space-y-2 max-h-48 overflow-y-auto no-scrollbar">
+                ${threats.slice(0, 6).map(t => {
+                  const isEx = t.kind === 'exam';
+                  const it = t.item;
+                  const icon = isEx ? '💀' : (it.urgency === 'Normal' ? '⚠️' : '🔥');
+                  const cls = isEx ? 'border-rose-500/40 bg-rose-950/20' : 'border-amber-500/40 bg-amber-950/20';
+                  return `
+                    <div class="rounded-xl p-2.5 border ${cls} flex items-center justify-between gap-1.5">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs">${icon}</span>
+                          <span class="text-[10px] font-rpg font-bold px-1.5 py-0.5 rounded bg-slate-900 text-sky-300">${it.subjectId}</span>
+                          <span class="text-[10px] font-rpg font-bold ${daysUntil(t.date) <= 2 ? 'text-rose-400' : 'text-amber-300'}">${countdownLabel(t.date)}</span>
+                        </div>
+                        <p class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(it.title)}</p>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="${isEx ? `openEditExamModal('${it.id}')` : `openEditAssignmentModal('${it.id}')`}" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px]" title="Editar">✏️</button>
+                        <button onclick="${isEx ? `prepareExamNow('${it.id}')` : `workAssignmentNow('${it.id}')`}" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-rpg font-bold">⚔️ Ir</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- Selector Ayer / Hoy / Mañana -->
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+            ${[
+              { key: getDateKey(yest), label: 'Recuperar Ayer' },
+              { key: getDateKey(), label: 'Plan de Hoy' },
+              { key: getDateKey(tom), label: 'Adelantar Mañana' }
+            ].map(x => `
+              <button onclick="AudioEngine.sfx('click'); ui.missionDate='${x.key}'; render();" class="py-2 rounded-xl text-[11px] font-rpg font-bold transition-all ${k === x.key ? 'bg-sky-500/20 border border-sky-400/60 text-white' : 'text-slate-400'}">${x.label}</button>
+            `).join('')}
+          </div>
+
+          <!-- Progreso del Día -->
+          <div class="${pct >= 80 ? 'rpg-card-emerald' : 'rpg-card'} rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <div>
+                <span class="text-[10px] font-rpg font-bold uppercase text-sky-400">${DAY_NAMES[dObj.getDay()]} · ${k}</span>
+                <p class="text-[11px] text-slate-300 mt-0.5">${info.scheduleDesc}</p>
+              </div>
+              <div class="text-right shrink-0 ml-2">
+                <span class="text-xl font-rpg font-extrabold ${pct >= 80 ? 'text-emerald-400' : 'text-sky-300'}">${pct}%</span>
+                <p class="text-[10px] text-slate-400">${Math.round(log.minutes)} / ${targetMin}m</p>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mt-2">
+              <div class="h-full rounded-full transition-all ${pct >= 100 ? 'bg-emerald-400 glow-emerald' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <button onclick="openExtraModal()" class="w-full py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 text-xs font-rpg font-bold">
+            ⚡ Lanzar Bloque Extra Libre
+          </button>
+
+          <!-- Bloques de Estudio (con botón ⇄ de cambio rápido) -->
+          <div class="space-y-2.5">
+            ${blocks.map((b, i) => {
+              const doneMin = log.blockMins?.[b.id] || 0;
+              const bPct = Math.min(100, Math.round((doneMin / b.targetMin) * 100));
+              const isDone = doneMin >= b.targetMin;
+              const isCom = b.subjectId === 'COMODIN';
+              let title = '', icon = '', color = '#38bdf8';
+              if (isCom) {
+                title = comodin.title; icon = comodin.icon; color = comodin.color;
+              } else {
+                const sub = getSubject(b.subjectId);
+                title = sub.name; icon = sub.icon; color = sub.color;
+              }
+              return `
+                <div class="rpg-card rounded-2xl p-3.5 ${isDone ? 'border-emerald-500/40' : ''}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-base shrink-0">${isDone ? '✅' : icon}</div>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold text-white truncate">
+                          <span class="text-[10px] font-rpg text-slate-400 mr-1">#${i + 1}</span>${escapeHtml(title)}
+                          ${b.isOverridden ? '<span class="ml-1 text-[9px] text-purple-300 font-rpg">(Cambiado)</span>' : ''}
+                        </p>
+                        <p class="text-[11px] ${isDone ? 'text-emerald-400 font-bold' : 'text-slate-400'}">${Math.round(doneMin)} / ${b.targetMin} min</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button onclick="openSwapBlockModal('${k}','${b.id}','${b.originalSubjectId}','${b.subjectId}')" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:border-purple-400 text-xs font-bold" title="Cambiar asignatura de este bloque">⇄</button>
+                      <button onclick="loadBlock('${k}', '${b.id}', '${b.subjectId}')" class="px-3 py-2 rounded-xl font-rpg font-bold text-xs ${isDone ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-sky-500 hover:bg-sky-400 text-slate-950'}">
+                        ${isDone ? 'Repetir' : '▶ Luchar'}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-950 rounded-full mt-2.5 overflow-hidden">
+                    <div class="h-full rounded-full" style="width:${bPct}%; background:${isDone ? '#10b981' : color}"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openSwapBlockModal(dateKey, blockId, origSubId, currSubId) {
+      AudioEngine.sfx('click');
+      showModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-rpg font-extrabold text-white">⇄ Cambiar Asignatura del Bloque</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+        <p class="text-[11px] text-slate-400 mb-3">Solo cambia este bloque para el día <strong>${dateKey}</strong>.</p>
+        <div class="space-y-1.5 mb-3">
+          ${state.subjects.map(s => `
+            <button onclick="applyBlockOverride('${dateKey}','${blockId}','${s.id}')" class="w-full flex justify-between items-center px-3 py-2 rounded-xl border ${currSubId === s.id ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-900 border-slate-800 text-slate-200'} text-xs font-bold">
+              <span>${s.icon} ${escapeHtml(s.name)}</span>
+              <span class="font-rpg text-sky-300">${calcPassProb(s)}%</span>
+            </button>
+          `).join('')}
+          <button onclick="applyBlockOverride('${dateKey}','${blockId}','COMODIN')" class="w-full flex justify-between items-center px-3 py-2 rounded-xl border ${currSubId === 'COMODIN' ? 'bg-amber-500/20 border-amber-400 text-white' : 'bg-slate-900 border-slate-800 text-slate-200'} text-xs font-bold">
+            <span>⚡ Bloque Comodín Inteligente</span>
+            <span class="text-[10px] text-amber-300">Auto</span>
+          </button>
+        </div>
+        <button onclick="applyBlockOverride('${dateKey}','${blockId}', null)" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-rpg font-bold">↩ Restaurar original (${origSubId})</button>
+      `);
+    }
+
+    function applyBlockOverride(dateKey, blockId, newSubId) {
+      if (!state.dailyBlockOverrides[dateKey]) state.dailyBlockOverrides[dateKey] = {};
+      if (!newSubId) delete state.dailyBlockOverrides[dateKey][blockId];
+      else state.dailyBlockOverrides[dateKey][blockId] = newSubId;
+      AudioEngine.sfx('save');
+      saveState(true);
+      closeModal();
+      render();
+    }
+
+    function loadBlock(dateKey, blockId, subjectId) {
+      if (timer.running || timer.accumulatedMs > 0) {
+        showToast('Combate activo', 'Finaliza o descarta el temporizador actual primero.', 'crimson');
+        switchTab('combate'); return;
+      }
+      let subId = subjectId, asgId = '', exId = '', label = '';
+      if (subjectId === 'COMODIN') {
+        const c = getSmartComodinTarget();
+        subId = c.subjectId; exId = c.examId; asgId = c.assignmentId; label = c.title;
+      } else {
+        label = getSubject(subId).name;
+      }
+      timer.subjectId = subId; timer.assignmentId = asgId; timer.examId = exId;
+      timer.blockRef = { dateKey, blockId }; timer.label = label;
+      timer.preset = 'p25'; timer.durationMs = 25 * 60 * 1000; timer.accumulatedMs = 0;
+      AudioEngine.sfx('click'); ui.activeTab = 'combate'; render();
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 2: COMBATE (STRICT TIMER + RACHA/ÓXIDO + NOTA "¿DÓNDE LO DEJÉ?")
+    // -------------------------------------------------------------------------
+    function renderCombate() {
+      const sub = getSubject(timer.subjectId) || state.subjects[0];
+      const cont = getSubjectContinuity(sub.id);
+      const mode = STUDY_MODES.find(m => m.id === timer.modeId) || STUDY_MODES[0];
+      const totalMult = +(mode.mult * cont.streakMult).toFixed(2);
+      const remMs = getRemainingMs();
+      const sec = Math.floor(getElapsedMs() / 1000);
+      const circ = 2 * Math.PI * 84;
+      const dashOffset = circ * (1 - Math.min(1, getElapsedMs() / timer.durationMs));
+      const locked = timer.running || timer.accumulatedMs > 0;
+      const brk = isBreak();
+
+      return `
+        <div class="space-y-4 animate-slide-up">
+          <section class="rpg-card rounded-3xl p-4 border-sky-500/25">
+            <div class="flex items-center justify-between gap-1.5 mb-2 flex-wrap">
+              <span class="text-[10px] font-rpg font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 uppercase">
+                ${brk ? 'Descanso Táctico' : (timer.examId ? '💀 Combate vs Jefe' : timer.assignmentId ? '🔥 Misión Entrega' : 'Combate Pomodoro')}
+              </span>
+              ${!brk ? `<span class="text-[10px] font-rpg font-bold px-2 py-0.5 rounded-full border ${cont.badgeCls}">${cont.badge}</span>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-rpg font-extrabold text-white truncate">${escapeHtml(brk ? 'Recuperando Energía' : timer.label)}</h2>
+              ${!brk ? `<span class="text-xs font-rpg font-bold text-amber-300 shrink-0">${sub.sigla} · ${calcPassProb(sub)}%</span>` : ''}
+            </div>
+
+            ${!brk && sub.lastNote ? `
+              <div class="mt-2.5 bg-sky-950/40 border border-sky-500/35 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <p class="text-[11px] text-sky-100 truncate"><strong>📝 Última vez:</strong> ${escapeHtml(sub.lastNote)}</p>
+                <button onclick="openEditNoteModal('${sub.id}')" class="text-[10px] text-sky-300 font-bold shrink-0">✏️</button>
+              </div>
+            ` : (!brk ? `
+              <button onclick="openEditNoteModal('${sub.id}')" class="mt-2 text-[10px] text-slate-400 hover:text-sky-300 font-semibold">+ Añadir nota "¿Dónde lo dejé?" para ${sub.sigla}</button>
+            ` : '')}
+
+            <!-- Presets -->
+            <div class="grid grid-cols-3 gap-1.5 mt-3">
+              ${[
+                { id: 'p25', label: '25 / 5', sub: '1 pom' },
+                { id: 'p50', label: '50 / 10', sub: '2 pom' },
+                { id: 'libre', label: `Libre ${timer.libreMinutes}m`, sub: '10–90m' }
+              ].map(p => `
+                <button onclick="setPreset('${p.id}')" ${locked ? 'disabled' : ''} class="py-2 rounded-xl border text-center transition-all ${timer.preset === p.id ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-400'} ${locked ? 'opacity-50' : ''}">
+                  <div class="text-xs font-rpg font-bold">${p.label}</div>
+                  <div class="text-[10px] opacity-75">${p.sub}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            ${timer.preset === 'libre' && !locked ? `
+              <div class="mt-2.5 flex items-center gap-3 bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
+                <span class="text-[11px] text-slate-400">Minutos:</span>
+                <input type="range" min="10" max="90" step="5" value="${timer.libreMinutes}" oninput="setLibreMin(this.value)" class="flex-1 accent-sky-400" />
+                <span class="text-xs font-rpg font-bold text-sky-300 w-10 text-right">${timer.libreMinutes}m</span>
+              </div>
+            ` : ''}
+
+            <!-- Reloj Circular -->
+            <div class="relative w-48 h-48 mx-auto my-4 flex items-center justify-center">
+              <svg class="w-48 h-48" viewBox="0 0 192 192">
+                <circle cx="96" cy="96" r="84" fill="none" stroke="#161f38" stroke-width="11"/>
+                <circle id="timer-ring" class="progress-ring-circle" cx="96" cy="96" r="84" fill="none" stroke="${brk ? '#10b981' : sub.color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="timer-digits" class="text-4xl font-rpg font-extrabold text-white tabular-nums">${formatClock(remMs)}</span>
+                <span id="timer-elapsed" class="text-[10px] text-slate-400 mt-1">Tiempo real: ${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s</span>
+              </div>
+            </div>
+
+            <!-- Controles rápidos Android & Tic-Tac -->
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button onclick="state.audio.tickEnabled=!state.audio.tickEnabled; saveState(); if(state.audio.tickEnabled) AudioEngine.playTick(true); render();" class="py-1.5 px-2 rounded-xl border text-[10px] font-rpg font-bold ${state.audio.tickEnabled ? 'bg-sky-500/20 border-sky-400/50 text-sky-200' : 'bg-slate-900 border-slate-800 text-slate-500'}">
+                ⏱️ Tic-Tac ${state.audio.tickEnabled ? 'ON' : 'OFF'}
+              </button>
+              <button onclick="state.helpers.wakeLock=!state.helpers.wakeLock; saveState(); syncWakeLock(); render();" class="py-1.5 px-2 rounded-xl border text-[10px] font-rpg font-bold ${state.helpers.wakeLock ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-500'}">
+                📱 Pantalla ${state.helpers.wakeLock ? 'ON' : 'OFF'}
+              </button>
+              <button onclick="state.helpers.vibrate=!state.helpers.vibrate; saveState(); if(state.helpers.vibrate) triggerVibration([80]); render();" class="py-1.5 px-2 rounded-xl border text-[10px] font-rpg font-bold ${state.helpers.vibrate ? 'bg-amber-500/20 border-amber-400/50 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-500'}">
+                📳 Vibrar ${state.helpers.vibrate ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            <!-- Multiplicadores + Bonus de Racha -->
+            ${!brk ? `
+              <div class="grid grid-cols-3 gap-1.5 mb-2">
+                ${STUDY_MODES.map(m => `
+                  <button onclick="if(!${locked}){AudioEngine.sfx('click'); timer.modeId='${m.id}'; render();}" class="py-2 px-1 rounded-xl border text-center ${timer.modeId === m.id ? 'bg-amber-500/15 border-amber-400 text-white' : 'bg-slate-900/70 border-slate-800 text-slate-400'}">
+                    <div class="text-[10px] font-bold">${m.label}</div>
+                    <div class="text-[9px] font-rpg font-bold text-amber-300 mt-0.5">${m.badge}</div>
+                  </button>
+                `).join('')}
+              </div>
+              <p class="text-[10px] text-center mb-3 ${cont.streakActive ? 'text-amber-300 font-bold' : 'text-slate-400'}">
+                ${cont.streakActive
+                  ? `🔥 Bonus de racha activo: ${mode.mult} × ${cont.streakMult} = <strong>x${totalMult}</strong> efectividad y XP`
+                  : `Multiplicador actual: x${totalMult} · Haz ≥20m hoy para mantener/limpiar ${sub.sigla}`}
+              </p>
+            ` : ''}
+
+            <div class="space-y-2">
+              <button onclick="toggleTimer()" class="w-full py-3.5 rounded-2xl font-rpg font-extrabold text-sm tracking-wide active:scale-[0.98] transition-transform ${timer.running ? 'rpg-btn-gold text-slate-950' : 'rpg-btn-primary text-white'}">
+                ${timer.running ? '⏸ PAUSAR COMBATE' : (timer.accumulatedMs > 0 ? '▶ REANUDAR COMBATE' : '⚔️ INICIAR COMBATE')}
+              </button>
+              ${locked ? `
+                <button id="btn-finish-save" onclick="requestFinishEarly()" class="w-full py-3 rounded-2xl bg-slate-900 border border-amber-400/40 text-amber-300 text-xs font-bold">
+                  ${brk ? '✕ Terminar descanso' : (sec < 60 ? '✕ Descartar sesión (< 1 min real)' : `⏹ Finalizar y guardar real (${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s)`)}
+                </button>
+              ` : ''}
+            </div>
+          </section>
+
+          ${!brk ? `
+            <section class="rpg-card rounded-2xl p-4 space-y-2">
+              <label class="block text-[11px] font-rpg font-bold uppercase text-slate-400">🎯 Asignatura en Combate</label>
+              <select onchange="if(!${locked}){timer.subjectId=this.value; timer.label=getSubject(this.value).name; timer.blockRef=null; timer.examId=''; timer.assignmentId=''; render();}" ${locked ? 'disabled' : ''} class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white font-semibold">
+                ${state.subjects.map(s => `<option value="${s.id}" ${timer.subjectId === s.id ? 'selected' : ''}>${s.icon} ${escapeHtml(s.name)} (${calcPassProb(s)}%)</option>`).join('')}
+              </select>
+            </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 3: PROGRESO (VIABILIDAD + REPARTO 7 DÍAS + 8 ASIGNATURAS REC1/2-3)
+    // -------------------------------------------------------------------------
+    function renderProgreso() {
+      const via2 = calcViabilityTo('2027-03-12', 0.55);
+      const via3 = calcViabilityTo('2027-06-04', 1.0);
+      const dist7 = getLast7DaysDistribution();
+      const max7 = Math.max(30, ...Object.values(dist7.totals));
+
+      return `
+        <div class="space-y-4 animate-slide-up">
+          <!-- Presupuesto de Tiempo Real -->
+          <section class="rpg-card rounded-2xl p-4 border-sky-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-rpg font-extrabold uppercase text-sky-400">⚖️ PRESUPUESTO DE TIEMPO REAL</h2>
+              <button onclick="openAbsencesModal()" class="text-[10px] font-rpg font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300">🛡️ Faltas (10%)</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-400">Fin 2ª Eval (12/03)</p>
+                <p class="text-sm font-rpg font-extrabold ${via2.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${via2.balance >= 0 ? '+' : ''}${via2.balance}h ${via2.balance >= 0 ? 'Colchón' : 'Déficit'}</p>
+                <p class="text-[10px] text-slate-500">${via2.availableHours}h disp. / ${via2.remainingDemand}h</p>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-400">Fin 3ª Eval (04/06)</p>
+                <p class="text-sm font-rpg font-extrabold ${via3.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${via3.balance >= 0 ? '+' : ''}${via3.balance}h ${via3.balance >= 0 ? 'Colchón' : 'Déficit'}</p>
+                <p class="text-[10px] text-slate-500">${via3.availableHours}h disp. / ${via3.remainingDemand}h</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reparto Últimos 7 Días -->
+          <section class="rpg-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-rpg font-extrabold uppercase text-purple-300">📊 Reparto Últimos 7 Días</h2>
+              <span class="text-xs font-rpg font-bold text-white">${formatHM(dist7.grandTotal)}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${state.subjects.map(s => {
+                const m = Math.round(dist7.totals[s.id] || 0);
+                const w = Math.round((m / max7) * 100);
+                const cont = getSubjectContinuity(s.id);
+                const risk = cont.status === 'rusted' || cont.status === 'cooling';
+                return `
+                  <div class="flex items-center gap-2 text-[11px]">
+                    <span class="w-14 font-rpg font-bold ${risk ? 'text-rose-400' : 'text-slate-300'} truncate">${s.sigla}</span>
+                    <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                      <div class="h-full rounded-full" style="width:${w}%; background:${m === 0 ? '#334155' : s.color}"></div>
+                    </div>
+                    <span class="w-12 text-right font-rpg ${m === 0 ? 'text-slate-500' : 'text-slate-200 font-bold'}">${m}m</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- 8 Módulos con Racha/Óxido y Separación Rec 1ª vs 2ª/3ª -->
+          <div class="space-y-3">
+            ${state.subjects.map(s => {
+              const baseProb = calcBasePassProb(s);
+              const effProb = calcPassProb(s);
+              const cont = getSubjectContinuity(s.id);
+              const isOpen = !!ui.openSubjects[s.id];
+
+              const rec1Uds = s.uds.filter(u => u.rec1);
+              const rec1Done = rec1Uds.filter(u => u.done).length;
+              const eval23Uds = s.uds.filter(u => !u.rec1);
+              const eval23Done = eval23Uds.filter(u => u.done).length;
+
+              return `
+                <div class="rpg-card rounded-2xl p-4 ${cont.status === 'rusted' ? 'border-rose-500/45' : ''}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="text-lg">${s.icon}</span>
+                        <h3 class="text-sm font-rpg font-extrabold text-white truncate">${escapeHtml(s.name)}</h3>
+                      </div>
+                      <p class="text-[10px] text-slate-400 mt-0.5">Prof. ${escapeHtml(s.professor)} · Perfil ${cont.profile.label} (${cont.activeDaysLast7}/${cont.profile.streakDays}d sem.)</p>
+                      <div class="flex flex-wrap gap-1 mt-1.5">
+                        <span class="text-[9px] font-rpg font-bold px-2 py-0.5 rounded-full border ${cont.badgeCls}">${cont.badge}</span>
+                        ${rec1Uds.length > 0 ? `<span class="text-[9px] font-rpg font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35">🔴 Rec 1ª: ${rec1Done}/${rec1Uds.length}</span>` : ''}
+                        <span class="text-[9px] font-rpg font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35">🔵 2ª/3ª: ${eval23Done}/${eval23Uds.length}</span>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="text-2xl font-rpg font-extrabold ${cont.rustPenalty > 0 ? 'text-rose-400' : 'text-white'}">${effProb}%</span>
+                      <p class="text-[9px] text-slate-400">${cont.rustPenalty > 0 ? `real ${baseProb}%` : 'EST. APROB.'}</p>
+                    </div>
+                  </div>
+
+                  <div class="w-full h-2.5 bg-slate-950 rounded-full mt-3 overflow-hidden border border-slate-800">
+                    <div class="h-full rounded-full" style="width:${effProb}%; background:${s.color}"></div>
+                  </div>
+
+                  ${cont.status === 'rusted' ? `<p class="text-[10px] text-rose-300 font-bold mt-1.5">🕸️ Haz ≥20m reales hoy para limpiar el -${cont.rustPenalty}% de óxido.</p>` : ''}
+                  ${s.lastNote ? `<p class="text-[10px] text-sky-200/90 mt-1.5 truncate">📝 ${escapeHtml(s.lastNote)}</p>` : ''}
+
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                    <span>Hecho: <strong class="text-slate-200">${formatHM(s.realMinutes)}</strong> / ${s.targetHours}h</span>
+                    <span>${s.eval1Status}</span>
+                  </div>
+
+                  <button onclick="AudioEngine.sfx('click'); ui.openSubjects['${s.id}']=!ui.openSubjects['${s.id}']; render();" class="w-full mt-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-rpg font-bold text-sky-300">
+                    ${isOpen ? '▲ Ocultar Unidades Didácticas' : `▼ Ver Unidades Didácticas (${rec1Done + eval23Done}/${s.uds.length})`}
+                  </button>
+
+                  ${isOpen ? `
+                    <div class="mt-3 space-y-3">
+                      ${rec1Uds.length > 0 ? `
+                        <div class="space-y-1.5">
+                          <p class="text-[10px] font-rpg font-extrabold uppercase text-rose-400">🔥 Recuperación 1ª Evaluación (Obligatorias)</p>
+                          ${rec1Uds.map(u => `
+                            <label class="flex items-start gap-2 p-2 rounded-xl bg-rose-950/20 border ${u.done ? 'border-emerald-500/40' : 'border-rose-500/30'} cursor-pointer">
+                              <input type="checkbox" ${u.done ? 'checked' : ''} onchange="toggleUd('${s.id}', '${u.id}')" class="mt-0.5 accent-emerald-500 w-4 h-4 rounded" />
+                              <span class="text-xs ${u.done ? 'text-emerald-300 line-through' : 'text-slate-200'}">${escapeHtml(u.title)}</span>
+                            </label>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                      <div class="space-y-1.5">
+                        <p class="text-[10px] font-rpg font-extrabold uppercase text-sky-400">📘 Temario 2ª y 3ª Evaluación</p>
+                        ${eval23Uds.map(u => `
+                          <label class="flex items-start gap-2 p-2 rounded-xl bg-slate-950/70 border ${u.done ? 'border-emerald-500/40' : 'border-slate-800'} cursor-pointer">
+                            <input type="checkbox" ${u.done ? 'checked' : ''} onchange="toggleUd('${s.id}', '${u.id}')" class="mt-0.5 accent-emerald-500 w-4 h-4 rounded" />
+                            <span class="text-xs ${u.done ? 'text-emerald-300 line-through' : 'text-slate-200'}">${escapeHtml(u.title)}</span>
+                          </label>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleUd(subId, udId) {
+      const u = getSubject(subId)?.uds.find(x => x.id === udId);
+      if (!u) return;
+      u.done = !u.done;
+      if (u.done) { addXp(30); AudioEngine.sfx('save'); showToast('¡UD Dominada! +30 XP', u.title, 'emerald'); }
+      else AudioEngine.sfx('click');
+      checkAchievements(); saveState(true); render();
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 4: CALENDARIO + EDITAR + CONFIRMACIÓN AL BORRAR
+    // -------------------------------------------------------------------------
+    function renderCalendario() {
+      const y = ui.calYear, m = ui.calMonth;
+      const first = new Date(y, m, 1);
+      const offset = (first.getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayKey = getDateKey();
+
+      const examsByDate = {};
+      state.exams.forEach(e => { (examsByDate[e.date] ||= []).push(e); });
+      const asgByDate = {};
+      state.assignments.forEach(a => { (asgByDate[a.dueDate] ||= []).push(a); });
+
+      let cells = '';
+      for (let i = 0; i < offset; i++) cells += `<div class="h-14 rounded-xl bg-slate-950/25"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const k = getDateKey(new Date(y, m, d));
+        const info = getOfficialDayInfo(k);
+        const log = state.dailyLogs[k];
+        const target = getTargetMinutesForDate(k);
+        const pct = target > 0 ? Math.min(100, Math.round(((log?.minutes || 0) / target) * 100)) : 0;
+
+        const dayExams = (examsByDate[k] || []).filter(e => !e.done);
+        const dayAsgs = (asgByDate[k] || []).filter(a => !a.completed);
+        const hasEx = dayExams.length > 0;
+        const hasAsg = dayAsgs.length > 0;
+        const isToday = k === todayKey;
+        const isSel = k === ui.calSelectedDate;
+
+        let threatIcons = '';
+        if (hasEx && hasAsg) threatIcons = '💀🔥';
+        else if (hasEx) threatIcons = '💀';
+        else if (hasAsg) threatIcons = dayAsgs.some(a => a.urgency !== 'Normal') ? '🔥' : '⚠️';
+
+        let cellStyle = 'bg-slate-900/75 border-slate-800/80';
+        if (hasEx && hasAsg) cellStyle = 'bg-gradient-to-br from-rose-950/80 to-amber-950/70 border-rose-500/80 glow-crimson';
+        else if (hasEx) cellStyle = 'bg-rose-950/55 border-rose-500/80 glow-crimson';
+        else if (hasAsg) cellStyle = 'bg-amber-950/45 border-amber-500/75 glow-amber';
+        else if (info.type === 'vacaciones') cellStyle = 'bg-indigo-950/40 border-indigo-500/30';
+        else if (info.type === 'festivo') cellStyle = 'bg-purple-950/40 border-purple-500/35';
+
+        if (isSel) cellStyle += ' ring-2 ring-sky-400';
+        else if (isToday) cellStyle += ' ring-1 ring-amber-400';
+
+        cells += `
+          <button onclick="AudioEngine.sfx('click'); ui.calSelectedDate='${k}'; render();" class="h-14 rounded-xl p-1 flex flex-col justify-between border transition-all ${cellStyle}">
+            <div class="w-full flex items-center justify-between px-0.5 leading-none">
+              <span class="text-[11px] font-rpg font-bold ${isToday ? 'text-amber-300' : 'text-slate-100'}">${d}</span>
+              ${info.officialIcon ? `<span class="text-[9px] opacity-85">${info.officialIcon}</span>` : ''}
+            </div>
+            <div class="text-[11px] leading-none text-center h-3.5 flex items-center justify-center">${threatIcons}</div>
+            <div class="w-full h-1.5 bg-slate-950/90 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${pct >= 100 ? 'bg-emerald-400 glow-emerald' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }
+
+      const selK = ui.calSelectedDate;
+      const selDate = parseDateKey(selK);
+      const selInfo = getOfficialDayInfo(selK);
+      const selLog = state.dailyLogs[selK] || { minutes: 0, sessions: [] };
+      const selTarget = getTargetMinutesForDate(selK);
+      const selPct = Math.min(100, Math.round((selLog.minutes / selTarget) * 100));
+      const selExams = examsByDate[selK] || [];
+      const selAsgs = asgByDate[selK] || [];
+
+      return `
+        <div class="space-y-4 animate-slide-up">
+          <section class="rpg-card rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-3">
+              <button onclick="shiftCal(-1)" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 font-bold">‹</button>
+              <div class="text-center">
+                <h3 class="text-sm font-rpg font-extrabold text-white">${MONTH_NAMES[m]} ${y}</h3>
+                <p class="text-[10px] text-slate-400">💀 Examen · 🔥 Entrega · 🟩 Meta diaria</p>
+              </div>
+              <button onclick="shiftCal(1)" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 font-bold">›</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-rpg font-bold text-slate-400 mb-1.5">
+              <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+          </section>
+
+          <section class="rpg-card rounded-2xl p-4 space-y-4 border-sky-500/30">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-rpg font-extrabold text-white">${DAY_NAMES[selDate.getDay()]} · ${selK}</h3>
+                  <span class="inline-block text-[10px] font-rpg font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 mt-1">${selInfo.tagLabel}</span>
+                </div>
+                <span class="text-lg font-rpg font-extrabold ${selPct >= 80 ? 'text-emerald-400' : 'text-sky-300'}">${selPct}%</span>
+              </div>
+              ${selInfo.events.length > 0 ? `<div class="flex flex-wrap gap-1.5 mt-2">${selInfo.events.map(e => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-200">${e}</span>`).join('')}</div>` : ''}
+              <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mt-2.5">
+                <div class="h-full rounded-full ${selPct >= 100 ? 'bg-emerald-400 glow-emerald' : 'bg-emerald-500'}" style="width:${selPct}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Estudiado: <strong class="text-white">${Math.round(selLog.minutes)}m</strong> / Objetivo: ${selTarget}m netos</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openAddExamModal('${selK}')" class="py-2.5 px-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-200 text-[11px] font-rpg font-bold">+ 💀 Marcar Examen</button>
+              <button onclick="openAddAssignmentModal('${selK}')" class="py-2.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 text-[11px] font-rpg font-bold">+ 🔥 Añadir Entrega</button>
+            </div>
+
+            <!-- EXÁMENES DEL DÍA -->
+            <div class="space-y-2">
+              <h4 class="text-[11px] font-rpg font-extrabold uppercase tracking-wider text-rose-400">💀 EXÁMENES PROGRAMADOS ESTE DÍA (${selExams.length})</h4>
+              ${selExams.length === 0 ? `<p class="text-xs text-slate-500">Ningún examen marcado para esta fecha.</p>` : selExams.map(ex => `
+                <div class="rounded-xl p-3 border ${ex.done ? 'bg-slate-900/50 border-slate-800 opacity-70' : 'bg-rose-950/35 border-rose-500/50'}">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-rpg font-bold px-2 py-0.5 rounded bg-slate-900 text-sky-300">${ex.subjectId}</span>
+                    <span class="text-[9px] font-rpg font-bold px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/40">${escapeHtml(ex.severity)}</span>
+                  </div>
+                  <p class="text-sm font-bold text-white mt-1 ${ex.done ? 'line-through text-slate-400' : ''}">${escapeHtml(ex.title)}</p>
+                  ${ex.notes ? `<p class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(ex.notes)}</p>` : ''}
+                  <div class="flex gap-1.5 mt-2.5">
+                    ${!ex.done ? `<button onclick="prepareExamNow('${ex.id}')" class="flex-1 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-rpg font-bold">⚔️ Preparar</button>` : ''}
+                    <button onclick="openEditExamModal('${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs" title="Editar">✏️</button>
+                    <button onclick="toggleExamDone('${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-rpg font-bold">${ex.done ? '↩' : '✓'}</button>
+                    <button onclick="confirmDeleteEvent('exam','${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-400 text-xs" title="Borrar">🗑️</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- ENTREGAS DEL DÍA -->
+            <div class="space-y-2">
+              <h4 class="text-[11px] font-rpg font-extrabold uppercase tracking-wider text-amber-400">🔥 ENTREGAS / TRABAJOS DE ESTE DÍA (${selAsgs.length})</h4>
+              ${selAsgs.length === 0 ? `<p class="text-xs text-slate-500">Ninguna entrega programada para esta fecha.</p>` : selAsgs.map(a => `
+                <div class="rounded-xl p-3 border ${a.completed ? 'bg-slate-900/50 border-slate-800 opacity-70' : 'bg-amber-950/30 border-amber-500/50'}">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-rpg font-bold px-2 py-0.5 rounded bg-slate-900 text-sky-300">${a.subjectId}</span>
+                    <span class="text-[9px] font-rpg font-bold px-2 py-0.5 rounded ${a.urgency === 'Normal' ? 'bg-slate-800 text-slate-300' : 'bg-amber-500/25 text-amber-200 border border-amber-500/40'}">${a.urgency === 'Normal' ? '⚠️ Normal' : '🔥 Urgente'}</span>
+                    <span class="text-[10px] text-slate-400">${a.donePomodoros.toFixed(1)}/${a.estPomodoros} pom</span>
+                  </div>
+                  <p class="text-sm font-bold text-white mt-1 ${a.completed ? 'line-through text-slate-400' : ''}">${escapeHtml(a.title)}</p>
+                  <div class="flex gap-1.5 mt-2.5">
+                    ${!a.completed ? `<button onclick="workAssignmentNow('${a.id}')" class="flex-1 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-rpg font-bold">⚔️ Trabajar</button>` : ''}
+                    <button onclick="openEditAssignmentModal('${a.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs" title="Editar">✏️</button>
+                    <button onclick="toggleAssignmentDone('${a.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-rpg font-bold">${a.completed ? '↩' : '✓'}</button>
+                    <button onclick="confirmDeleteEvent('asg','${a.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-400 text-xs" title="Borrar">🗑️</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- SESIONES DEL DÍA -->
+            <div class="space-y-1.5">
+              <h4 class="text-[11px] font-rpg font-extrabold uppercase tracking-wider text-emerald-400">⏱️ SESIONES REGISTRADAS (${selLog.sessions.length})</h4>
+              ${selLog.sessions.length === 0 ? `<p class="text-xs text-slate-500">Sin sesiones de estudio registradas en esta fecha.</p>` : selLog.sessions.map(s => `
+                <div class="flex justify-between items-center bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                  <span class="text-slate-200">${s.time} · <strong>${s.subjectId}</strong></span>
+                  <span class="font-rpg font-bold text-emerald-400">${s.realMinutes}m (+${s.xp} XP)</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function shiftCal(delta) {
+      AudioEngine.sfx('click');
+      let ny = ui.calYear, nm = ui.calMonth + delta;
+      if (nm < 0) { nm = 11; ny--; }
+      if (nm > 11) { nm = 0; ny++; }
+      if ((ny === 2026 && nm < 11) || ny < 2026 || (ny === 2027 && nm > 5) || ny > 2027) return;
+      ui.calYear = ny; ui.calMonth = nm; render();
+    }
+
+    // CRUD + Edición + Confirmación de Borrado (Exámenes y Entregas)
+    function openAddExamModal(prefillDate) { openExamFormModal(null, prefillDate); }
+    function openEditExamModal(id) { openExamFormModal(state.exams.find(x => x.id === id), null); }
+
+    function openExamFormModal(ex, prefillDate) {
+      AudioEngine.sfx('click');
+      const isEdit = Boolean(ex);
+      showModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-rpg font-extrabold text-rose-300">${isEdit ? '✏️ Editar Examen' : '💀 Marcar Examen / Jefe'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+        <form onsubmit="saveExamForm(event, '${isEdit ? ex.id : ''}')" class="space-y-3">
+          <div>
+            <label class="text-[11px] text-slate-400">Asignatura</label>
+            <select id="ex-sub" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1">
+              ${state.subjects.map(s => `<option value="${s.id}" ${(ex ? ex.subjectId : 'PROG') === s.id ? 'selected' : ''}>${s.icon} ${s.sigla} — ${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Título / UDs del examen</label>
+            <input id="ex-title" type="text" required value="${escapeHtml(ex ? ex.title : '')}" placeholder="Ej: Examen UD4–UD5 POO" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-400">Fecha</label>
+              <input id="ex-date" type="date" required value="${ex ? ex.date : (prefillDate || getDateKey())}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Gravedad</label>
+              <select id="ex-sev" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1">
+                ${['Crítico', 'Recuperación', 'Parcial'].map(v => `<option value="${v}" ${(ex ? ex.severity : 'Crítico') === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Notas / Hora (opcional)</label>
+            <input id="ex-notes" type="text" value="${escapeHtml(ex ? ex.notes : '')}" placeholder="Ej: 16:20h · Aula 2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white mt-1" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-rpg font-extrabold text-xs">${isEdit ? 'Guardar Cambios' : 'Guardar Examen'}</button>
+        </form>
+      `);
+    }
+
+    function saveExamForm(e, editId) {
+      e.preventDefault();
+      const data = {
+        subjectId: document.getElementById('ex-sub').value,
+        title: document.getElementById('ex-title').value.trim(),
+        date: document.getElementById('ex-date').value,
+        severity: document.getElementById('ex-sev').value,
+        notes: document.getElementById('ex-notes').value.trim()
+      };
+      if (editId) {
+        const ex = state.exams.find(x => x.id === editId);
+        if (ex) Object.assign(ex, data);
+      } else {
+        state.exams.push({ id: 'ex_' + Date.now(), ...data, done: false });
+      }
+      ui.calSelectedDate = data.date;
+      AudioEngine.sfx('save'); saveState(true); closeModal();
+      showToast(editId ? '✏️ Examen actualizado' : '💀 Examen marcado', data.date, 'crimson');
+      render();
+    }
+
+    function openAddAssignmentModal(prefillDate) { openAssignmentFormModal(null, prefillDate); }
+    function openEditAssignmentModal(id) { openAssignmentFormModal(state.assignments.find(x => x.id === id), null); }
+
+    function openAssignmentFormModal(asg, prefillDate) {
+      AudioEngine.sfx('click');
+      const isEdit = Boolean(asg);
+      showModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-rpg font-extrabold text-amber-300">${isEdit ? '✏️ Editar Entrega' : '🔥 Añadir Entrega / Trabajo'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+        <form onsubmit="saveAssignmentForm(event, '${isEdit ? asg.id : ''}')" class="space-y-3">
+          <div>
+            <label class="text-[11px] text-slate-400">Asignatura</label>
+            <select id="asg-sub" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1">
+              ${state.subjects.map(s => `<option value="${s.id}" ${(asg ? asg.subjectId : 'PROG') === s.id ? 'selected' : ''}>${s.icon} ${s.sigla} — ${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Título del trabajo / entrega</label>
+            <input id="asg-title" type="text" required value="${escapeHtml(asg ? asg.title : '')}" placeholder="Ej: Práctica SQL DDL / ArtPro" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-400">Fecha límite</label>
+              <input id="asg-date" type="date" required value="${asg ? asg.dueDate : (prefillDate || getDateKey())}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Urgencia</label>
+              <select id="asg-urg" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white mt-1">
+                <option value="Urgente" ${(asg ? asg.urgency : 'Urgente') === 'Urgente' ? 'selected' : ''}>🔥 Urgente</option>
+                <option value="Normal" ${(asg ? asg.urgency : 'Urgente') === 'Normal' ? 'selected' : ''}>⚠️ Normal</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">Pomodoros estimados:</span>
+            <input id="asg-poms" type="number" min="1" max="40" value="${asg ? asg.estPomodoros : 4}" class="w-20 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-center font-rpg font-bold text-white" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl rpg-btn-gold text-slate-950 font-rpg font-extrabold text-xs">${isEdit ? 'Guardar Cambios' : 'Guardar Entrega'}</button>
+        </form>
+      `);
+    }
+
+    function saveAssignmentForm(e, editId) {
+      e.preventDefault();
+      const data = {
+        subjectId: document.getElementById('asg-sub').value,
+        title: document.getElementById('asg-title').value.trim(),
+        dueDate: document.getElementById('asg-date').value,
+        urgency: document.getElementById('asg-urg').value,
+        estPomodoros: Math.max(1, parseInt(document.getElementById('asg-poms').value, 10) || 4)
+      };
+      if (editId) {
+        const a = state.assignments.find(x => x.id === editId);
+        if (a) Object.assign(a, data); // Conserva donePomodoros y completed
+      } else {
+        state.assignments.push({ id: 'asg_' + Date.now(), ...data, donePomodoros: 0, completed: false });
+      }
+      ui.calSelectedDate = data.dueDate;
+      AudioEngine.sfx('save'); saveState(true); closeModal();
+      showToast(editId ? '✏️ Entrega actualizada' : '🔥 Entrega añadida', data.dueDate, 'gold');
+      render();
+    }
+
+    function confirmDeleteEvent(kind, id) {
+      const item = kind === 'exam' ? state.exams.find(x => x.id === id) : state.assignments.find(x => x.id === id);
+      if (!item) return;
+      AudioEngine.sfx('click');
+      showModal(`
+        <h3 class="text-base font-rpg font-extrabold text-white mb-2">¿Eliminar ${kind === 'exam' ? 'examen' : 'entrega'}?</h3>
+        <p class="text-xs text-slate-200 font-semibold mb-1">${escapeHtml(item.title)}</p>
+        <p class="text-[11px] text-slate-400 mb-4">Las horas reales, el porcentaje de la asignatura y la XP que ya hayas ganado se conservan intactos.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Cancelar</button>
+          <button onclick="executeDeleteEvent('${kind}','${id}')" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-rpg font-bold">Sí, eliminar</button>
+        </div>
+      `);
+    }
+
+    function executeDeleteEvent(kind, id) {
+      if (kind === 'exam') state.exams = state.exams.filter(x => x.id !== id);
+      else state.assignments = state.assignments.filter(x => x.id !== id);
+      AudioEngine.sfx('click'); saveState(true); closeModal(); render();
+    }
+
+    function prepareExamNow(id) {
+      const ex = state.exams.find(x => x.id === id); if (!ex) return;
+      timer.subjectId = ex.subjectId; timer.examId = ex.id; timer.assignmentId = ''; timer.blockRef = null;
+      timer.label = `💀 ${ex.title}`; AudioEngine.sfx('click'); ui.activeTab = 'combate'; render();
+    }
+
+    function toggleExamDone(id) {
+      const ex = state.exams.find(x => x.id === id); if (!ex) return;
+      ex.done = !ex.done;
+      if (ex.done) { state.stats.completedExams++; addXp(60); AudioEngine.sfx('achievement'); showToast('💀 ¡Jefe Derrotado! +60 XP', ex.title, 'gold'); }
+      checkAchievements(); saveState(true); render();
+    }
+
+    function workAssignmentNow(id) {
+      const a = state.assignments.find(x => x.id === id); if (!a) return;
+      timer.subjectId = a.subjectId; timer.assignmentId = a.id; timer.examId = ''; timer.blockRef = null;
+      timer.label = `🔥 ${a.title}`; AudioEngine.sfx('click'); ui.activeTab = 'combate'; render();
+    }
+
+    function toggleAssignmentDone(id) {
+      const a = state.assignments.find(x => x.id === id); if (!a) return;
+      a.completed = !a.completed;
+      if (a.completed) { state.stats.completedAssignments++; addXp(40); AudioEngine.sfx('achievement'); showToast('🔥 ¡Entrega Completada! +40 XP', a.title, 'emerald'); }
+      checkAchievements(); saveState(true); render();
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 5: LOGROS Y CONTRATOS
+    // -------------------------------------------------------------------------
+    function renderLogros() {
+      const contracts = getWeeklyContracts();
+      const all = getAllAchievements();
+      const filtered = ui.trophyFilter === 'all' ? all : all.filter(a => a.cat === ui.trophyFilter);
+
+      return `
+        <div class="space-y-5 animate-slide-up">
+          <section class="space-y-2.5">
+            <h2 class="text-sm font-rpg font-extrabold text-amber-300">📜 CONTRATOS SEMANALES (6)</h2>
+            ${contracts.map(c => {
+              const pct = Math.min(100, Math.round((c.prog / c.max) * 100));
+              return `
+                <div class="rpg-card rounded-2xl p-3.5 ${c.done && !c.claimed ? 'border-amber-400/70' : ''}">
+                  <div class="flex justify-between gap-2">
+                    <div><p class="text-xs font-rpg font-extrabold text-white">${c.title}</p><p class="text-[11px] text-slate-400">${c.desc}</p></div>
+                    <span class="text-xs font-rpg font-bold text-amber-300 shrink-0">+${c.xp} XP</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-950 rounded-full mt-2 overflow-hidden"><div class="h-full ${c.done ? 'bg-emerald-400' : 'bg-sky-500'}" style="width:${pct}%"></div></div>
+                  <div class="flex justify-between items-center mt-2">
+                    <span class="text-[10px] text-slate-400">${Math.min(c.prog, c.max)} / ${c.max}</span>
+                    ${c.claimed ? '<span class="text-[10px] font-rpg font-bold text-emerald-400">✓ RECLAMADO</span>'
+                      : c.done ? `<button onclick="claimContract('${c.id}')" class="px-3 py-1 rounded-lg rpg-btn-gold text-slate-950 text-[10px] font-rpg font-extrabold">Reclamar +${c.xp} XP</button>`
+                      : '<span class="text-[10px] text-slate-500">En curso</span>'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-sm font-rpg font-extrabold text-white">🏆 SALA DE TROFEOS (${all.filter(a => a.unlocked).length}/24)</h2>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${[
+                { id: 'all', label: 'Todos (24)' },
+                { id: 'constancia', label: 'Constancia' },
+                { id: 'maestria', label: 'Maestría DAM' },
+                { id: 'combate', label: 'Combate Limpio' },
+                { id: 'jefes', label: 'Cazador Jefes' },
+                { id: 'secretos', label: 'Secretos' }
+              ].map(f => `
+                <button onclick="AudioEngine.sfx('click'); ui.trophyFilter='${f.id}'; render();" class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-rpg font-bold border ${ui.trophyFilter === f.id ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-900 border-slate-800 text-slate-400'}">${f.label}</button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              ${filtered.map(a => {
+                const pct = Math.min(100, Math.round((a.prog / a.max) * 100));
+                return `
+                  <div class="rounded-2xl p-3 border ${a.unlocked ? 'rpg-card-gold' : 'bg-slate-900/70 border-slate-800 opacity-80'}">
+                    <div class="flex justify-between items-center mb-1.5">
+                      <span class="text-2xl ${a.unlocked ? '' : 'grayscale opacity-50'}">${a.icon}</span>
+                      <span class="text-[9px] font-rpg font-bold px-2 py-0.5 rounded-full ${a.unlocked ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">${a.unlocked ? 'OK' : `${a.prog}/${a.max}`}</span>
+                    </div>
+                    <p class="text-xs font-rpg font-bold text-white leading-snug">${a.title}</p>
+                    <p class="text-[10px] text-slate-400 mt-1 leading-tight">${a.desc}</p>
+                    <div class="w-full h-1.5 bg-slate-950 rounded-full mt-2 overflow-hidden"><div class="h-full ${a.unlocked ? 'bg-amber-400' : 'bg-sky-500'}" style="width:${pct}%"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. ESCUDO DE FALTAS (10%) Y CONFIGURACIÓN (AUDIO + GITHUB GIST + JSON)
+    // =========================================================================
+    function openAbsencesModal() {
+      AudioEngine.sfx('click');
+      const u = state.unjustifiedFullDays;
+      showModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-rpg font-extrabold text-white">🛡️ Escudo de Faltas (10%)</h3>
+            <p class="text-[10px] text-slate-400">Normativa FP Galicia · Sesiones 50 min</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+        <div class="rpg-card-crimson rounded-2xl p-3 mb-3 space-y-2">
+          <p class="text-[11px] font-rpg font-bold text-rose-300">⚠️ BAJA DE MATRÍCULA (Días completos sin justificar)</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-950/70 rounded-xl p-2 flex items-center justify-between">
+              <div><span class="text-[10px] text-slate-400 block">Continuos (15)</span><strong class="font-rpg text-white">${u.continuous}/15</strong></div>
+              <div class="flex gap-1">
+                <button onclick="state.unjustifiedFullDays.continuous=Math.max(0,state.unjustifiedFullDays.continuous-1); saveState(true); openAbsencesModal();" class="w-6 h-6 rounded bg-slate-800 font-bold">-</button>
+                <button onclick="state.unjustifiedFullDays.continuous++; saveState(true); openAbsencesModal();" class="w-6 h-6 rounded bg-rose-600 font-bold">+</button>
+              </div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2 flex items-center justify-between">
+              <div><span class="text-[10px] text-slate-400 block">Discontinuos (25)</span><strong class="font-rpg text-white">${u.discontinuous}/25</strong></div>
+              <div class="flex gap-1">
+                <button onclick="state.unjustifiedFullDays.discontinuous=Math.max(0,state.unjustifiedFullDays.discontinuous-1); saveState(true); openAbsencesModal();" class="w-6 h-6 rounded bg-slate-800 font-bold">-</button>
+                <button onclick="state.unjustifiedFullDays.discontinuous++; saveState(true); openAbsencesModal();" class="w-6 h-6 rounded bg-rose-600 font-bold">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${state.subjects.map(s => {
+            const pct = Math.min(100, Math.round((s.absences / s.maxAbsenceSessions) * 100));
+            const bar = pct >= 85 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-400' : 'bg-emerald-400';
+            return `
+              <div class="bg-slate-900/90 border ${pct >= 85 ? 'border-rose-500/60' : 'border-slate-800'} rounded-xl p-2.5">
+                <div class="flex justify-between items-center gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-white truncate">${s.icon} ${escapeHtml(s.name)}</p>
+                    <p class="text-[10px] ${pct >= 85 ? 'text-rose-400 font-bold' : 'text-slate-400'}">Límite 10%: ${s.maxAbsenceHours}h (${s.maxAbsenceSessions} ses.)</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="modAbs('${s.id}',-1)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold text-xs">-1</button>
+                    <span class="text-xs font-rpg font-extrabold w-10 text-center">${s.absences}/${s.maxAbsenceSessions}</span>
+                    <button onclick="modAbs('${s.id}',1)" class="w-7 h-7 rounded-lg bg-rose-600/80 font-bold text-xs">+1</button>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-950 rounded-full mt-2 overflow-hidden"><div class="h-full ${bar}" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+    }
+
+    function modAbs(id, d) {
+      const s = getSubject(id); if (!s) return;
+      s.absences = Math.max(0, s.absences + d);
+      AudioEngine.sfx('click'); saveState(true); openAbsencesModal(); render();
+    }
+
+    function openSettingsModal() {
+      AudioEngine.unlock(); AudioEngine.sfx('click');
+      const a = state.audio;
+      const token = getStoredToken();
+      const gistId = getStoredGistId();
+      const classroom = isClassroomMode();
+
+      showModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-rpg font-extrabold text-white">⚙️ Configuración, Audio & Sync</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+
+        <div class="space-y-3.5">
+          <!-- AUDIO -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <p class="text-xs font-rpg font-bold text-sky-400 uppercase">🔊 Audio del Pomodoro & RPG</p>
+            <div class="space-y-1.5 border-b border-slate-800 pb-2.5">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-semibold">⏱️ Tic-Tac segundo a segundo</span>
+                <input type="checkbox" ${a.tickEnabled ? 'checked' : ''} onchange="state.audio.tickEnabled=this.checked; saveState();" class="w-4 h-4 accent-sky-500" />
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                <span class="w-12">Vol.</span>
+                <input type="range" min="0" max="1" step="0.05" value="${a.tickVolume}" oninput="state.audio.tickVolume=parseFloat(this.value); saveState();" class="flex-1 accent-sky-400" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select onchange="state.audio.tickStyle=this.value; saveState(); AudioEngine.playTick(true);" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-white">
+                  <option value="mecanico" ${a.tickStyle === 'mecanico' ? 'selected' : ''}>Reloj mecánico suave</option>
+                  <option value="rpg" ${a.tickStyle === 'rpg' ? 'selected' : ''}>Pulso RPG discreto</option>
+                  <option value="metronomo" ${a.tickStyle === 'metronomo' ? 'selected' : ''}>Metrónomo seco</option>
+                </select>
+                <button onclick="AudioEngine.playTick(true)" class="py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-rpg font-bold">🔊 Probar Tic-Tac</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 border-b border-slate-800 pb-2.5">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-semibold">🔔 Alarmas Inicio / Fin / Descanso</span>
+                <input type="checkbox" ${a.alarmEnabled ? 'checked' : ''} onchange="state.audio.alarmEnabled=this.checked; saveState();" class="w-4 h-4 accent-amber-500" />
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                <span class="w-12">Vol.</span>
+                <input type="range" min="0" max="1" step="0.05" value="${a.alarmVolume}" oninput="state.audio.alarmVolume=parseFloat(this.value); saveState();" class="flex-1 accent-amber-400" />
+                <button onclick="AudioEngine.playAlarm('victory', true)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-rpg font-bold">🔊 Probar</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs">
+                <span>Efectos UI RPG (SFX)</span>
+                <input type="checkbox" ${a.sfxEnabled ? 'checked' : ''} onchange="state.audio.sfxEnabled=this.checked; saveState();" class="w-4 h-4 accent-sky-500" />
+              </div>
+              <div class="flex justify-between items-center text-xs">
+                <span>Música ambiental Dark Fantasy</span>
+                <input type="checkbox" ${a.musicEnabled ? 'checked' : ''} onchange="state.audio.musicEnabled=this.checked; saveState(); AudioEngine.syncBgm();" class="w-4 h-4 accent-purple-500" />
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                <span class="w-12">Vol. Mús</span>
+                <input type="range" min="0" max="1" step="0.05" value="${a.musicVolume}" oninput="state.audio.musicVolume=parseFloat(this.value); saveState();" class="flex-1 accent-purple-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- GITHUB GIST SYNC -->
+          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3.5 space-y-2.5">
+            <p class="text-xs font-rpg font-bold text-emerald-400 uppercase">☁️ Sincronización GitHub Gist</p>
+            <input id="sync-token" type="password" value="${escapeHtml(token)}" placeholder="GitHub Personal Access Token (permiso: gist)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <div class="flex gap-1.5">
+              <input id="sync-gist-id" type="text" value="${escapeHtml(gistId)}" placeholder="Gist ID (vacío = crea uno privado)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              ${gistId ? `<button onclick="copyTextFallback('${escapeHtml(gistId)}')" class="px-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs">📋</button>` : ''}
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-amber-200 cursor-pointer">
+              <input id="sync-classroom" type="checkbox" ${classroom ? 'checked' : ''} class="w-4 h-4 accent-amber-500" />
+              <span>🔒 Modo PC de Clase (no guardar token al cerrar)</span>
+            </label>
+            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+              <input id="sync-auto" type="checkbox" ${state.sync.autoSync ? 'checked' : ''} onchange="state.sync.autoSync=this.checked; saveState();" class="w-4 h-4 accent-emerald-500" />
+              <span>Auto-subir al guardar sesión o evento</span>
+            </label>
+            <button onclick="saveSyncFromModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-rpg font-bold text-white">Guardar credenciales</button>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="saveSyncFromModal(false); pullFromGist(true, false);" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-[10px] font-rpg font-bold">🔄 Inteligente</button>
+              <button onclick="saveSyncFromModal(false); pushToGist(false);" class="py-2 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-200 text-[10px] font-rpg font-bold">☁️ Subir</button>
+              <button onclick="saveSyncFromModal(false); pullFromGist(false, false);" class="py-2 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[10px] font-rpg font-bold">⬇️ Bajar</button>
+            </div>
+          </div>
+
+          <!-- BACKUP Y PARCHE JSON -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+            <p class="text-xs font-rpg font-bold text-purple-400 uppercase">💾 Backup Local y Parche de Curso</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportBackup()" class="py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-rpg font-bold">💾 Exportar (.json)</button>
+              <button onclick="openJsonModal('backup')" class="py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-rpg font-bold">📂 Importar (.json)</button>
+            </div>
+            <button onclick="openJsonModal('patch')" class="w-full py-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-rpg font-bold">🧩 Importar Parche de Curso (curso.json)</button>
+            <button onclick="confirmResetModal()" class="w-full py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-rpg font-bold">Reiniciar partida</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveSyncFromModal(notify = true) {
+      const tok = document.getElementById('sync-token').value.trim();
+      const gid = document.getElementById('sync-gist-id').value.trim();
+      const cls = document.getElementById('sync-classroom').checked;
+      saveSyncCredentials(tok, gid, cls);
+      if (notify) {
+        AudioEngine.sfx('save');
+        showToast('Credenciales guardadas', cls ? 'Modo PC de Clase activo.' : 'Guardadas en este dispositivo.', 'emerald');
+        render();
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `dam1_v6_${state.profile.username}_${getDateKey()}.json`;
+      a.click(); URL.revokeObjectURL(url);
+      AudioEngine.sfx('save'); showToast('Partida exportada', '', 'emerald');
+    }
+
+    function openJsonModal(mode) {
+      const isPatch = mode === 'patch';
+      showModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-rpg font-extrabold text-white">${isPatch ? '🧩 Parche de Curso (curso.json)' : '📂 Importar Partida Completa'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">${isPatch ? 'Actualiza asignaturas/UDs/horas objetivo SIN borrar tu progreso.' : 'Restaura tu partida completa.'}</p>
+        <input type="file" accept=".json,application/json" onchange="const r=new FileReader(); r.onload=e=>document.getElementById('json-box').value=e.target.result; if(this.files[0]) r.readAsText(this.files[0]);" class="w-full text-xs text-slate-300 mb-3 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-sky-500 file:text-slate-950 file:font-bold" />
+        <textarea id="json-box" rows="5" placeholder='Pega aquí el JSON...' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-mono text-slate-200 mb-3"></textarea>
+        <button onclick="applyJson('${mode}')" class="w-full py-3 rounded-xl rpg-btn-primary text-white font-rpg font-extrabold text-xs">Aplicar</button>
+      `);
+    }
+
+    function applyJson(mode) {
+      try {
+        const parsed = JSON.parse(document.getElementById('json-box').value.trim());
+        if (mode === 'patch') {
+          if (Array.isArray(parsed.subjects)) {
+            parsed.subjects.forEach(ns => {
+              const old = state.subjects.find(s => s.id === ns.id);
+              if (old) {
+                old.targetHours = ns.targetHours ?? old.targetHours;
+                old.rule = ns.rule ?? old.rule;
+                if (Array.isArray(ns.uds)) old.uds = ns.uds;
+              }
+            });
+          }
+          showToast('Parche aplicado', 'Temario actualizado conservando tu progreso.', 'emerald');
+        } else {
+          state = { ...createDefaultState(), ...parsed, version: '6.0' };
+          showToast('Partida restaurada', '', 'emerald');
+        }
+        saveState(true); AudioEngine.sfx('save'); closeModal(); render();
+      } catch (e) {
+        showToast('JSON inválido', 'Revisa el formato.', 'crimson');
+      }
+    }
+
+    function confirmResetModal() {
+      showModal(`
+        <h3 class="text-base font-rpg font-extrabold text-white mb-2">¿Reiniciar toda la partida?</h3>
+        <p class="text-xs text-slate-400 mb-4">Se borrarán tu nivel, XP, horas, exámenes, entregas, faltas y logros.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancelar</button>
+          <button onclick="state=createDefaultState(); saveState(); closeModal(); render(); showToast('Partida reiniciada','','neon');" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-rpg font-bold">Sí, reiniciar</button>
+        </div>
+      `);
+    }
+
+    function openExtraModal() {
+      AudioEngine.sfx('click');
+      showModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-rpg font-extrabold text-white">⚡ Lanzar Bloque Extra Libre</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+        </div>
+        <div class="space-y-2">
+          ${state.subjects.map(s => `
+            <button onclick="timer.subjectId='${s.id}'; timer.label='${escapeHtml(s.name)}'; timer.blockRef=null; timer.examId=''; timer.assignmentId=''; closeModal(); switchTab('combate');" class="w-full flex justify-between items-center bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5">
+              <span class="text-xs font-bold text-white">${s.icon} ${escapeHtml(s.name)}</span>
+              <span class="text-xs font-rpg font-bold text-sky-300">${calcPassProb(s)}% →</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function showModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `<div class="w-full max-w-[480px] bg-[#0f1526] border border-slate-700/80 rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up max-h-[86vh] overflow-y-auto shadow-2xl">${html}</div>`;
+      root.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function showToast(title, subtitle = '', tone = 'neon') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        neon: 'border-sky-500/50 bg-[#0f1526]/95',
+        gold: 'border-amber-400/60 bg-[#1e170e]/95',
+        emerald: 'border-emerald-500/50 bg-[#0d1f1a]/95',
+        crimson: 'border-rose-500/50 bg-[#221017]/95'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto animate-slide-up rounded-2xl border ${styles[tone] || styles.neon} px-3.5 py-2.5 shadow-xl backdrop-blur-md`;
+      el.innerHTML = `<p class="text-xs font-rpg font-bold text-white">${escapeHtml(title)}</p>${subtitle ? `<p class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(subtitle)}</p>` : ''}`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3600);
+    }
+
+    // =========================================================================
+    // 11. PARTÍCULAS Y ARRANQUE (CON AUTO-PULL SILENCIOSO)
+    // =========================================================================
+    function initParticles() {
+      const c = document.getElementById('bg-particles');
+      const ctx = c.getContext('2d');
+      let w, h, pts = [];
+      function resize() {
+        w = c.width = window.innerWidth; h = c.height = window.innerHeight;
+        pts = Array.from({ length: 24 }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.6, vy: -(Math.random() * 0.3 + 0.1),
+          col: Math.random() > 0.5 ? 'rgba(56,189,248,0.45)' : 'rgba(245,185,66,0.4)'
+        }));
+      }
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        pts.forEach(p => {
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.col; ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener('resize', resize);
+      resize(); loop();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      recalculateStreak();
+      renderTitleScreen();
+      // Auto-Pull inteligente al arrancar si ya hay credenciales de GitHub Gist
+      if (getStoredToken() && getStoredGistId()) {
+        pullFromGist(true, true);
+      }
+    });
+  </script>
+</body>
+</html>
